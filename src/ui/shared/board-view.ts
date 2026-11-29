@@ -2,8 +2,18 @@ import type { Hex } from '../../core/hex.ts';
 import { drawBoard, type BoardScene, type BoardTheme } from '../../render/board-canvas.ts';
 import { createLayout, hexAtPoint } from '../../render/hex-layout.ts';
 
-/** Le plateau affiché dans un canvas : dessine des scènes et signale les clics sur les cases. */
-export class BoardView {
+/** Ce que les pages attendent d'un plateau, en 2D comme en 3D. */
+export interface BoardDisplay {
+  /** Élément à insérer dans la page. */
+  readonly element: HTMLElement;
+  /** Dessine une scène (préparation, ou image d'un replay). */
+  render(scene: BoardScene): void;
+  /** Libère ce que le plateau occupe (carte graphique en 3D) quand on quitte la page. */
+  dispose(): void;
+}
+
+/** Le plateau 2D affiché dans un canvas : dessine des scènes et signale les clics sur les cases. */
+export class BoardView implements BoardDisplay {
   readonly element: HTMLCanvasElement;
   private readonly layout = createLayout(34);
   private theme: BoardTheme | null = null;
@@ -43,6 +53,10 @@ export class BoardView {
     });
   }
 
+  dispose(): void {
+    // Rien à libérer pour un canvas 2D.
+  }
+
   render(scene: BoardScene): void {
     // Résolution réelle : densité de l'écran × agrandissement du canvas par la mise en page, pour rester net.
     const displayScale = this.element.clientWidth > 0 ? this.element.clientWidth / this.layout.width : 1;
@@ -62,7 +76,7 @@ export class BoardView {
 }
 
 /** Les couleurs viennent des variables CSS, pour suivre le thème clair ou sombre. */
-function readTheme(element: Element): BoardTheme {
+export function readTheme(element: Element): BoardTheme {
   const style = getComputedStyle(element);
   const color = (name: string): string => style.getPropertyValue(name).trim() || '#888';
   return {

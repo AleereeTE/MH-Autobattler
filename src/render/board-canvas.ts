@@ -141,7 +141,16 @@ function drawUnit(ctx: CanvasRenderingContext2D, layout: BoardLayout, theme: Boa
   const center = unitCenter(layout, unit);
   const radius = layout.size * 0.62;
   ctx.globalAlpha = unit.alive ? 1 : 0.25;
+  drawTokenFace(ctx, theme, unit, center, radius);
+  if (unit.alive) drawBars(ctx, layout, theme, unit, center);
+  ctx.globalAlpha = 1;
+}
 
+/**
+ * Face d'un jeton, sans ses barres : fond du coût, portrait (ou initiales), anneau d'élément, marque de boss,
+ * anneau de sélection ou d'incantation, étoiles du rang et pastilles d'état. Sert au plateau 2D et aux pions 3D.
+ */
+export function drawTokenFace(ctx: CanvasRenderingContext2D, theme: BoardTheme, unit: SceneUnit, center: Point, radius: number): void {
   // Fond de la couleur du coût, portrait éventuel, anneau de la couleur de l'élément.
   // Le camp se lit sur la barre de vie (voir drawBars).
   ctx.beginPath();
@@ -169,16 +178,14 @@ function drawUnit(ctx: CanvasRenderingContext2D, layout: BoardLayout, theme: Boa
 
   if (portrait === null) {
     ctx.fillStyle = theme.unitText;
-    ctx.font = `600 ${Math.round(layout.size * 0.42)}px system-ui, sans-serif`;
+    ctx.font = `600 ${Math.round(radius * 0.68)}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(unit.label, center.x, center.y + 1);
   }
 
-  if (unit.alive) drawBars(ctx, layout, theme, unit, center);
-  drawRank(ctx, layout, theme, unit, center, radius);
+  drawRank(ctx, theme, unit, center, radius);
   drawStatusDots(ctx, theme, unit, center, radius);
-  ctx.globalAlpha = 1;
 }
 
 /** Boss : anneau extérieur et pastille à couronne (en haut à droite), dorés, puis rouges une fois enragé. */
@@ -238,7 +245,7 @@ function drawPortrait(ctx: CanvasRenderingContext2D, portrait: Portrait, center:
   ctx.restore();
 }
 
-function areaColor(theme: BoardTheme, area: SceneArea): string {
+export function areaColor(theme: BoardTheme, area: SceneArea): string {
   return area.tone === 'damage' ? theme.elements[area.element ?? 'none'] : theme.areas[area.tone];
 }
 
@@ -300,9 +307,9 @@ function drawBars(ctx: CanvasRenderingContext2D, layout: BoardLayout, theme: Boa
 }
 
 /** Étoiles du rang dans une pastille, au bas du jeton. */
-function drawRank(ctx: CanvasRenderingContext2D, layout: BoardLayout, theme: BoardTheme, unit: SceneUnit, center: Point, radius: number): void {
+function drawRank(ctx: CanvasRenderingContext2D, theme: BoardTheme, unit: SceneUnit, center: Point, radius: number): void {
   const stars = '★'.repeat(unit.rank);
-  const size = Math.round(layout.size * 0.3);
+  const size = Math.round(radius * 0.48);
   ctx.font = `700 ${size}px system-ui, sans-serif`;
   const width = ctx.measureText(stars).width + 6;
   const height = size + 3;
@@ -426,6 +433,20 @@ export function drawBoard(ctx: CanvasRenderingContext2D, layout: BoardLayout, th
   drawAreaWaves(ctx, layout, theme, areas);
 
   const centers = new Map(scene.units.map((unit) => [unit.key, unitCenter(layout, unit)]));
+  drawOverlay(ctx, layout, theme, scene, centers);
+}
+
+/**
+ * Ce qui se dessine par-dessus le plateau : textes flottants (au-dessus de chaque unité, d'après `centers`),
+ * bandeau de fin de combat et bandeau d'une compétence secrète ou d'une rage. Sert aussi par-dessus la scène 3D.
+ */
+export function drawOverlay(
+  ctx: CanvasRenderingContext2D,
+  layout: BoardLayout,
+  theme: BoardTheme,
+  scene: BoardScene,
+  centers: ReadonlyMap<string | number, Point>,
+): void {
   drawTexts(ctx, layout, theme, scene, centers);
   if (scene.banner) drawBanner(ctx, layout, theme, scene.banner);
   if (scene.ultimate) drawUltimate(ctx, layout, theme, scene.ultimate);

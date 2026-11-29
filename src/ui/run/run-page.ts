@@ -5,7 +5,7 @@ import { createReplay } from '../../render/replay.ts';
 import { hexKey } from '../../core/hex.ts';
 import { boardUnits, talentTraitBonus, unitAt } from '../../run/index.ts';
 import { button, el, select } from '../dom.ts';
-import { BoardView } from '../shared/board-view.ts';
+import { createBoardView } from '../shared/create-board-view.ts';
 import { PortraitStore } from '../shared/portraits.ts';
 import { UltimateCue } from '../shared/roars.ts';
 import { ReplayPlayer } from '../shared/replay-player.ts';
@@ -68,7 +68,7 @@ function mountRunPage(root: HTMLElement, run: RunController): () => void {
   let lastFight: CombatResult | null = null;
   let confirmRestart = false;
 
-  const board = new BoardView(
+  const board = createBoardView(
     (hex) => run.clickBoard(hex),
     (hex, x, y) => {
       // Clic droit : état de l'unité en plein combat, ou fiche d'une unité posée (la tienne ou un monstre ennemi).
@@ -248,5 +248,6 @@ function mountRunPage(root: HTMLElement, run: RunController): () => void {
     unsubscribe();
     unsubscribePlan();
     player.stop();
+    board.dispose();
   };
 }

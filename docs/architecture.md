@@ -11,11 +11,11 @@
 2. **Les dépendances vont dans un seul sens** (de gauche à droite, un module n'importe jamais un module situé à sa droite) :
 
    ```
-   core  →  data  →  rules  →  combat  →  render  →  ui
-                                  └──────→  run  ──────────↗
+   core  →  data  →  rules  →  combat  →  render  →  render3d  →  ui
+                                  └──────→  run  ──────────────────────↗
    ```
 
-   `run` (le mode run : boutique, réserve, fusion, chasses) utilise le moteur de combat ; seule l'interface utilise `run`.
+   `run` (le mode run : boutique, réserve, fusion, chasses) utilise le moteur de combat ; seule l'interface utilise `run`. `render3d` (plateau 3D, étape 6) réutilise le rendu 2D (scènes, dessin des jetons et des textes) ; seule l'interface l'utilise.
 
    Exemple : `combat` peut utiliser `rules`, mais `rules` n'importe jamais `combat`. Ainsi, on peut remplacer tout le rendu sans toucher au moteur.
 3. **Déterminisme.** Le moteur n'utilise jamais `Math.random()`. Le hasard vient d'un générateur à graine (seed) stocké dans l'état du combat : *même équipe + même graine = même combat*, à l'identique. C'est ce qui rend les tests fiables et les replays possibles.
@@ -70,6 +70,11 @@ src/
     combat-summary.ts   Bilan par unité (dégâts, soins, K.O.)
     text-log.ts         Journal texte
     labels.ts           Libellés français
+  render3d/             Plateau en 3D (Three.js, étape 6), qui dessine les mêmes scènes que le plateau 2D
+    board-space.ts      Position des cases dans l'espace 3D
+    board3d.ts          Scène : cases en relief, caméra, lumières, pions, calque 2D des textes et bandeaux, clics
+    pawn.ts             Pion d'une unité (socle, anneaux, face du jeton, barres), en attendant les modèles
+    token-textures.ts   Face du jeton et barres dessinées en 2D, posées sur le pion
   run/                  Mode run (logique pure, sans affichage)
     index.ts            API publique du mode run (seul point d'entrée pour l'interface)
     state.ts            État d'une run : chasse, zennys, niveau, unités, stock, inventaire
@@ -307,8 +312,18 @@ Ces choix ont été nécessaires pour faire tourner le moteur. Ils sont isolés 
 
 ---
 
+### Plateau 3D (étape 6)
+
+- ✅ **Three.js** (validé le 2026-11-29) : seule bibliothèque ajoutée au projet, parce qu'écrire de la 3D directement en WebGL n'aurait aucun intérêt. Elle ne sert qu'à `render3d/`.
+- **Mêmes scènes qu'en 2D** : `Board3D.render(scene, theme)` reçoit la `BoardScene` que dessine le plateau 2D. Préparation, replay et bac à sable n'ont donc rien changé ; ils créent leur plateau avec `createBoardView` (`ui/shared/create-board-view.ts`), qui choisit la 2D ou la 3D, et le libèrent (`dispose`) quand on quitte la page.
+- **Pions** : en attendant les modèles, un pion est un socle de la couleur du coût, un anneau de la couleur de l'élément (et un anneau de boss), la face du jeton dressée face à la caméra (même dessin qu'en 2D, `drawTokenFace`) et ses barres au-dessus. Les textures ne sont redessinées que si ce qu'elles montrent change.
+- **Textes et bandeaux** : un calque 2D superposé reprend `drawOverlay` (textes flottants, bandeau de fin, bandeau de compétence secrète ou de rage), placé d'après la position des pions projetée à l'écran.
+- **Clics** : un rayon partant de la caméra (`Raycaster`) trouve la face d'unité ou la case visée.
+- **Réglage** : bouton « Plateau 3D / 2D » dans l'en-tête, gardé dans le navigateur (`ui/shared/render-mode.ts`) ; la page se recharge (run sauvegardée, bac à sable mémorisé). Sans WebGL, la 2D s'impose.
+
 ## 9. Prochaines étapes techniques
 
 - **Événements d'énergie** : pour afficher les barres d'énergie dans le rendu.
 - **Les 36 objets** : codés (prototype-content.md) ; leurs valeurs restent à équilibrer en jouant.
 - **Mode run, suite** : rien de prévu pour l'instant (voir les questions ouvertes de game-design.md).
+- **Étape 6, suite** : attaques et impacts (élan, recul, éclat, K.O., secousse), projectiles et effets d'éléments, puis modèles `.glb` déposés par unité pour remplacer les pions.

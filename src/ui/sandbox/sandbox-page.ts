@@ -4,7 +4,7 @@ import { DEMO_PLAYER_TEAM, ENEMY_SQUADS } from '../../data/squads.ts';
 import type { BoardScene } from '../../render/board-canvas.ts';
 import { createReplay } from '../../render/replay.ts';
 import { button, el, select } from '../dom.ts';
-import { BoardView } from '../shared/board-view.ts';
+import { createBoardView } from '../shared/create-board-view.ts';
 import { SandboxModel, sideOf } from './model.ts';
 import type { CostFilter } from '../shared/palette-groups.ts';
 import { renderPalette } from './palette-view.ts';
@@ -36,7 +36,7 @@ export function mountSandbox(root: HTMLElement): () => void {
   /** Filtre de la liste des unités : il ne change que l'affichage de la liste (le combat en cours continue). */
   let costFilter: CostFilter = null;
 
-  const board = new BoardView(
+  const board = createBoardView(
     (hex) => {
       if (mode === 'edit') model.clickCell(hex);
     },
@@ -239,5 +239,8 @@ export function mountSandbox(root: HTMLElement): () => void {
     if (medium !== undefined) model.loadSquad('enemy', medium);
   }
   // En quittant la page : arrêter le replay en cours.
-  return () => player.stop();
+  return () => {
+    player.stop();
+    board.dispose();
+  };
 }

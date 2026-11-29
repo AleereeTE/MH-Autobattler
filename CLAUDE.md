@@ -20,7 +20,7 @@ Projet personnel, jamais publié : les noms et monstres officiels de la série s
 3. **Moteur de combat** : en place, avec tests automatisés.
 4. **Prototype jouable** : bac à sable fait ([docs/prototype-content.md](docs/prototype-content.md)).
 5. **Extension du gameplay** : en cours. Fait : rangs ★, zones d'effet animées, jetons illustrés, bilan en direct, première version du mode run (30 chasses, boutique, réserve, fusion automatique, économie, récompenses simplifiées), unités de coût 4 à 6 (Dragons anciens, Dragons noirs), éléments Eau et Dragon, paliers 2 / 4 / 6, planificateur d'équipe, carte des stages (chasses, quêtes urgentes, forges, marchands), les 36 objets, premier équilibrage des unités et Guilde partagée, mode infini, talents de chasseur (augments), niveau 10 et compétences secrètes des Dragons noirs ★3, Lea (chasseuse de coût 5), récompenses complètes et capture, version boss (rage à mi-vie), sauvegarde de la run, cases Événement, 4 nouvelles unités (Wyvernes à crocs, Nadia). À venir : rien de prévu pour l'instant (questions ouvertes de la section 14).
-6. **Intégration graphique** : plus tard.
+6. **Intégration graphique** : en cours. Fait : plateau 3D (Three.js) avec pions, préparation et replay, 2D en option. À venir : attaques et impacts, projectiles et effets d'éléments, modèles .glb par unité.
 
 Les questions de game design encore ouvertes sont dans la section 14 de `docs/game-design.md`. Les choix techniques provisoires sont dans la section 8 de `docs/architecture.md`.
 
@@ -47,8 +47,8 @@ Avant de considérer un travail terminé : `npm run typecheck` et `npm test` doi
 
 ## Principes d'architecture
 
-- **Technologies** : TypeScript, Vite, HTML/CSS et Canvas 2D. Pas de React, de framework ni de backend tant qu'ils n'apportent pas d'avantage concret.
-- **Dépendances à sens unique** : `core → data → rules → combat → render → ui`, avec `run` entre `combat` et `ui`. Un module n'importe jamais un module situé à sa droite. L'extérieur n'utilise le moteur qu'à travers `src/combat/index.ts`, et le mode run qu'à travers `src/run/index.ts`.
+- **Technologies** : TypeScript, Vite, HTML/CSS et Canvas 2D, plus **Three.js** pour le plateau 3D (étape 6, seulement dans `src/render3d/`). Pas de React, de framework ni de backend tant qu'ils n'apportent pas d'avantage concret.
+- **Dépendances à sens unique** : `core → data → rules → combat → render → render3d → ui`, avec `run` entre `combat` et `ui`. Un module n'importe jamais un module situé à sa droite. L'extérieur n'utilise le moteur qu'à travers `src/combat/index.ts`, et le mode run qu'à travers `src/run/index.ts`.
 - **Le moteur ne touche jamais au DOM.** Il fonctionne sans affichage et produit des événements que le rendu rejoue. La logique de combat et les animations ne se mélangent pas.
 - **Déterminisme** : le moteur n'utilise jamais `Math.random()`. Tout le hasard passe par le générateur à graine (`src/core/rng.ts`).
 - **Les données de gameplay** (`src/data/`) sont séparées de la logique.

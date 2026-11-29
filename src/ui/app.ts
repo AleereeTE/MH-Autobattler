@@ -1,4 +1,5 @@
-import { el } from './dom.ts';
+import { button, el } from './dom.ts';
+import { renderMode, saveRenderMode, supportsWebGl } from './shared/render-mode.ts';
 import { mountRun } from './run/run-page.ts';
 import { mountSandbox } from './sandbox/sandbox-page.ts';
 
@@ -24,6 +25,22 @@ function pageFromHash(): Page {
   return PAGES.find((page) => page.id === id) ?? PAGES[0]!;
 }
 
+/**
+ * Bouton d'affichage du plateau : passe de la 3D à la 2D et inversement, puis recharge la page
+ * (la run est sauvegardée et le bac à sable mémorisé : rien n'est perdu).
+ */
+function renderToggle(): HTMLElement | null {
+  if (!supportsWebGl()) return null;
+  const current = renderMode();
+  const next = current === '3d' ? '2d' : '3d';
+  const toggle = button(`Plateau ${current === '3d' ? '3D' : '2D'}`, () => {
+    saveRenderMode(next);
+    window.location.reload();
+  }, 'button small render-toggle');
+  toggle.title = `Passer au plateau ${next === '3d' ? '3D' : '2D'}`;
+  return toggle;
+}
+
 export function mountApp(root: HTMLElement): void {
   const nav = el('nav', { className: 'app-nav', attrs: { 'aria-label': 'Modes de jeu' } });
   const content = el('div', { className: 'app-content' });
@@ -45,6 +62,6 @@ export function mountApp(root: HTMLElement): void {
   }
 
   window.addEventListener('hashchange', () => show(pageFromHash()));
-  root.replaceChildren(el('header', { className: 'app-header' }, [el('h1', { text: 'MH Autobattler' }), nav]), content);
+  root.replaceChildren(el('header', { className: 'app-header' }, [el('h1', { text: 'MH Autobattler' }), nav, renderToggle()]), content);
   show(pageFromHash());
 }

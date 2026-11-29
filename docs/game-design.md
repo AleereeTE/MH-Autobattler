@@ -422,6 +422,7 @@ L'équivalent des augments de TFT (validé le 2026-11-24).
 ### Technologies
 - TypeScript pour toute la logique du jeu, Vite pour l'environnement de développement.
 - HTML et CSS pour les interfaces, Canvas 2D si nécessaire pour afficher les combats.
+- ✅ Étape 6 : plateau en 3D avec **Three.js** (2026-11-29), seule exception à la règle ci-dessous ; le plateau 2D reste disponible en option.
 - Données de gameplay en JSON ou en objets TypeScript.
 - Pas de React, de framework complexe ni de backend tant qu'ils n'apportent pas d'avantage concret.
 
@@ -437,7 +438,7 @@ L'équivalent des augments de TFT (validé le 2026-11-24).
 3. **Moteur de combat** : règles validées, tests automatisés, journal des événements. ← fait
 4. **Prototype jouable** : préparer une équipe et observer un combat avec des formes temporaires. ← fait (bac à sable)
 5. **Extension du gameplay** : armes, compétences, monstres, mécaniques avancées. ← en cours
-6. **Intégration graphique** : modèles, animations, effets visuels.
+6. **Intégration graphique** : modèles, animations, effets visuels. ← en cours (plateau 3D)
 
 ---
 
@@ -501,3 +502,4 @@ L'équivalent des augments de TFT (validé le 2026-11-24).
 - **2026-11-28** : écart de puissance entre les coûts jugé correct (les duels ignorent les rôles) ; un Dragon noir ★1 doit valoir à peu près une unité de coût 5 ★2. Mesure en équipe : Dragons noirs ★1 à 84 % de victoires en moyenne, contre 78 % pour le coût 5 ★2 et 42 % pour le coût 5 ★1 ; aucune valeur changée.
 - **2026-11-28** : les ennemis restent uniquement des monstres (question 1) ; la formule des compétences reste « valeur de base selon le rang + ratio × statistique » (question 5).
 - **2026-11-28** : 4 nouvelles unités — Odogaron (coût 2), Lunagaron (coût 3, Glace), Nadia (coût 3, chasseuse au Fusarbalète léger, Foudre) et Magnamalo (coût 4) ; nouvelle famille Wyverne à crocs (avec Tobi-Kadachi et Zinogre ; Instinct de meute : vitesse d'attaque gagnée à chaque K.O. de la meute) ; Magnamalo a son propre trait, Feu infernal, à la place de Feu (Marque infernale : ses coups marquent la cible, qui explose 3 s plus tard) ; Glace passe à 6 unités et gagne un palier 6 ; Lunagaron devient un boss possible des stages 1 et 2, avec la compétence de boss « Nuit glaciale ». Valeurs réglées par simulation (environ la moyenne de chaque coût).
+- **2026-11-29** : début de l'étape 6 — plateau en 3D avec Three.js, préparation comprise (on pose ses unités en cliquant sur les cases 3D) ; pions 3D créés par le code en attendant les modèles (un fichier .glb déposé par unité remplacera son pion) ; le plateau 2D reste disponible en option (bouton dans l'en-tête). Priorités suivantes : attaques et impacts, puis projectiles et effets d'éléments.
