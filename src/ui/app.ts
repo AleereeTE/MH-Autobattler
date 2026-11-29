@@ -1,5 +1,5 @@
 import { button, el } from './dom.ts';
-import { renderMode, saveRenderMode, supportsWebGl } from './shared/render-mode.ts';
+import { BOARD_3D_ENABLED, renderMode, saveRenderMode, supportsWebGl } from './shared/render-mode.ts';
 import { mountRun } from './run/run-page.ts';
 import { mountSandbox } from './sandbox/sandbox-page.ts';
 
@@ -30,7 +30,7 @@ function pageFromHash(): Page {
  * (la run est sauvegardée et le bac à sable mémorisé : rien n'est perdu).
  */
 function renderToggle(): HTMLElement | null {
-  if (!supportsWebGl()) return null;
+  if (!BOARD_3D_ENABLED || !supportsWebGl()) return null;
   const current = renderMode();
   const next = current === '3d' ? '2d' : '3d';
   const toggle = button(`Plateau ${current === '3d' ? '3D' : '2D'}`, () => {

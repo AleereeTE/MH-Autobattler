@@ -70,7 +70,7 @@ src/
     combat-summary.ts   Bilan par unité (dégâts, soins, K.O.)
     text-log.ts         Journal texte
     labels.ts           Libellés français
-  render3d/             Plateau en 3D (Three.js, étape 6), qui dessine les mêmes scènes que le plateau 2D
+  render3d/             Plateau en 3D (Three.js, étape 6, ⏸️ mis de côté), qui dessine les mêmes scènes que le plateau 2D
     board-space.ts      Position des cases dans l'espace 3D
     board3d.ts          Scène : cases en relief, caméra, lumières, pions, calque 2D des textes et bandeaux, clics
     pawn.ts             Pion d'une unité (socle, anneaux, face du jeton ou modèle 3D, barres)
@@ -317,6 +317,7 @@ Ces choix ont été nécessaires pour faire tourner le moteur. Ils sont isolés 
 
 ### Plateau 3D (étape 6)
 
+- ⏸️ **Mis de côté** (2026-11-29) : le jeu s'affiche en 2D, sans bouton pour passer en 3D. `BOARD_3D_ENABLED` (`ui/shared/render-mode.ts`) vaut false, et `createBoardView` n'importe plus `Board3DView` : ni Three.js ni les modèles `.glb` n'entrent dans l'application (220 Ko de JavaScript au lieu de 770 Ko). Le code de `render3d/` reste dans le projet, vérifié par le typage et les tests. Pour le remettre : passer `BOARD_3D_ENABLED` à true et rebrancher `Board3DView` dans `createBoardView` (la ligne est rappelée dans son commentaire). Tout ce qui suit décrit le plateau 3D tel qu'il fonctionnera alors.
 - ✅ **Three.js** (validé le 2026-11-29) : seule bibliothèque ajoutée au projet, parce qu'écrire de la 3D directement en WebGL n'aurait aucun intérêt. Elle ne sert qu'à `render3d/`.
 - **Mêmes scènes qu'en 2D** : `Board3D.render(scene, theme)` reçoit la `BoardScene` que dessine le plateau 2D. Préparation, replay et bac à sable n'ont donc rien changé ; ils créent leur plateau avec `createBoardView` (`ui/shared/create-board-view.ts`), qui choisit la 2D ou la 3D, et le libèrent (`dispose`) quand on quitte la page.
 - **Pions** : en attendant les modèles, un pion est un socle de la couleur du coût, un anneau de la couleur de l'élément (et un anneau de boss), la face du jeton dressée face à la caméra (même dessin qu'en 2D, `drawTokenFace`) et ses barres au-dessus. Les textures ne sont redessinées que si ce qu'elles montrent change.
@@ -326,7 +327,7 @@ Ces choix ont été nécessaires pour faire tourner le moteur. Ils sont isolés 
 - **Conversion des modèles** : `scripts/blender/convert-models.py`, lancé avec Blender sans interface, lit les archives extraites dans `assets-src/<identifiant>/` (ignoré par Git), fige la pose du squelette, réunit et allège les maillages (⚠️ 12 000 triangles au plus), ne garde que la texture de couleur réduite à 1024 pixels, puis exporte un `.glb` (0,3 à 1,4 Mo, environ 20 Mo pour les 25 monstres). ✅ Les `.glb` ne sont pas versionnés (extraits de jeux du commerce) : ils restent sur la machine, et `src/assets/models/LISEZ-MOI.md` explique comment les régénérer. Chaque morceau ne garde qu'un jeu de coordonnées de texture avant d'être réuni aux autres : sans ça, un modèle de World en gardait jusqu'à 75 et pesait 10 fois plus. Le format Collada (`.dae`) n'est lu que par Blender 4.5 LTS ; Blender 5 se limite aux `.fbx` et `.obj`.
 - **Animation d'attente** : `Board3D.render` met la scène à jour, et `Board3D.frame` la dessine. L'interface appelle `frame` à chaque image (`requestAnimationFrame`, en pause quand l'onglet est caché), ce qui anime le plateau même pendant la préparation. Un modèle avec une animation « idle » la joue en boucle (`AnimationMixer`, chaque unité décalée dans le temps) ; les autres respirent (`idle.ts` : léger gonflement et balancement, rythme tiré de la clé de l'unité, sans hasard). Une unité K.O. ne bouge plus. Seules les pistes qui animent des os sont gardées (`boneTracksOnly`), et la taille d'un modèle animé est mesurée dans sa pose d'attente.
 - **Modèles animés** : les 4 modèles de Rise (`ANIMATED` dans le script de conversion) gardent leur squelette et leur attente : celle du `.fbx` (Magnamalo), ou l'animation « 00001 » lue dans un `.smd` par le script lui-même (Khezu, Lunagaron, Mizutsune). Pour chaque os, la pose de Blender vaut repos_local⁻¹ × pose_locale du `.smd`. Ces modèles se copient avec `SkeletonUtils.clone`.
-- **Réglage** : bouton « Plateau 3D / 2D » dans l'en-tête, gardé dans le navigateur (`ui/shared/render-mode.ts`) ; la page se recharge (run sauvegardée, bac à sable mémorisé). Sans WebGL, la 2D s'impose.
+- **Réglage** (quand la 3D est active) : bouton « Plateau 3D / 2D » dans l'en-tête, gardé dans le navigateur (`ui/shared/render-mode.ts`) ; la page se recharge (run sauvegardée, bac à sable mémorisé). Sans WebGL, la 2D s'impose.
 
 ## 9. Prochaines étapes techniques
 
