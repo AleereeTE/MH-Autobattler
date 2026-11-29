@@ -1,5 +1,5 @@
 import type { UnitDefinition } from '../definitions.ts';
-import { RATHALOS_BOSS_SKILL, LEGIANA_BOSS_SKILL, NARGACUGA_BOSS_SKILL, LAGIACRUS_BOSS_SKILL } from './boss-skills.ts';
+import { RATHALOS_BOSS_SKILL, LEGIANA_BOSS_SKILL, NARGACUGA_BOSS_SKILL, LAGIACRUS_BOSS_SKILL, LUNAGARON_BOSS_SKILL } from './boss-skills.ts';
 
 /**
  * Monstres du prototype. Les éléments sont ceux de la série.
@@ -72,7 +72,7 @@ export const TOBI_KADACHI: UnitDefinition = {
   role: 'bruiser',
   element: 'thunder',
   cost: 2,
-  traits: ['berserker'],
+  traits: ['berserker', 'fanged-wyvern'],
   stats: { hp: 820, attack: 58, elementalPower: 40, critChance: 0.15, armor: 30, elementalResist: 30, attackSpeed: 0.8, range: 1, maxEnergy: 60, energyRegenBonus: 0 },
   skill: {
     id: 'charge-electrique',
@@ -142,7 +142,7 @@ export const ZINOGRE: UnitDefinition = {
   role: 'bruiser',
   element: 'thunder',
   cost: 4,
-  traits: ['berserker'],
+  traits: ['berserker', 'fanged-wyvern'],
   stats: { hp: 1000, attack: 70, elementalPower: 50, critChance: 0.15, armor: 40, elementalResist: 35, attackSpeed: 0.8, range: 1, maxEnergy: 70, energyRegenBonus: 0 },
   skill: {
     id: 'supercharge',
@@ -335,6 +335,84 @@ export const TIGREX: UnitDefinition = {
   },
 };
 
+/**
+ * Lot du 2026-11-28 : trois Wyvernes à crocs. ✅ Concepts validés · ⚠️ statistiques et valeurs provisoires,
+ * réglées par simulation (environ 50 % de victoires contre les autres unités du même coût).
+ */
+export const ODOGARON: UnitDefinition = {
+  id: 'odogaron',
+  name: 'Odogaron',
+  kind: 'monster',
+  role: 'dps',
+  element: null,
+  cost: 2,
+  traits: ['fanged-wyvern', 'berserker'],
+  stats: { hp: 720, attack: 55, elementalPower: 0, critChance: 0.15, armor: 25, elementalResist: 25, attackSpeed: 0.85, range: 1, maxEnergy: 60, energyRegenBonus: 0 },
+  skill: {
+    id: 'griffes-sanglantes',
+    name: 'Griffes sanglantes',
+    description:
+      'Bondit sur l’ennemi le plus faible : 70/105/160 + 180/225/270 % de l’attaque brute (physique), puis +40 % de vitesse d’attaque pendant 4 s.',
+    castTime: 0.25,
+    effects: [
+      { kind: 'damage', target: 'lowestHpEnemy', damageType: 'physical', base: [70, 105, 160], ratios: [{ stat: 'attack', ratio: 1.8 }], leap: true },
+      { kind: 'buff', attackSpeedPercent: 0.4, duration: 4 },
+    ],
+  },
+};
+
+export const LUNAGARON: UnitDefinition = {
+  id: 'lunagaron',
+  name: 'Lunagaron',
+  kind: 'monster',
+  role: 'bruiser',
+  element: 'ice',
+  cost: 3,
+  traits: ['fanged-wyvern'],
+  stats: { hp: 950, attack: 62, elementalPower: 45, critChance: 0.1, armor: 40, elementalResist: 35, attackSpeed: 0.75, range: 1, maxEnergy: 70, energyRegenBonus: 0 },
+  skill: {
+    id: 'croc-de-givre',
+    name: 'Croc de givre',
+    description:
+      '90/135/200 + 200/250/300 % de la puissance élémentaire sur sa cible et ses voisins, et −30 % de vitesse d’attaque pendant 3 s.',
+    castTime: 0.5,
+    effects: [
+      {
+        kind: 'damage',
+        target: 'currentTarget',
+        damageType: 'elemental',
+        base: [90, 135, 200],
+        ratios: [{ stat: 'elementalPower', ratio: 2 }],
+        radius: 1,
+        slow: { attackSpeedPercent: -0.3, duration: 3 },
+      },
+    ],
+  },
+  bossSkill: LUNAGARON_BOSS_SKILL,
+};
+
+export const MAGNAMALO: UnitDefinition = {
+  id: 'magnamalo',
+  name: 'Magnamalo',
+  kind: 'monster',
+  role: 'bruiser',
+  element: 'fire',
+  // ✅ Trait propre à la place de Feu : il garde des dégâts élémentaires, mais ne compte pas pour le trait Feu.
+  elementTrait: 'hellfire',
+  cost: 4,
+  traits: ['fanged-wyvern', 'berserker'],
+  stats: { hp: 1000, attack: 70, elementalPower: 50, critChance: 0.15, armor: 40, elementalResist: 35, attackSpeed: 0.75, range: 1, maxEnergy: 75, energyRegenBonus: 0 },
+  skill: {
+    id: 'feu-des-enfers',
+    name: 'Feu des enfers',
+    description: 'Bondit sur l’ennemi le plus éloigné et explose : 110/165/250 + 200/250/300 % de la puissance élémentaire à lui et aux ennemis à 1 case.',
+    castTime: 0.5,
+    effects: [
+      { kind: 'damage', target: 'farthestEnemy', damageType: 'elemental', base: [110, 165, 250], ratios: [{ stat: 'elementalPower', ratio: 2 }], radius: 1, leap: true },
+    ],
+  },
+};
+
 export const MONSTERS: readonly UnitDefinition[] = [
   BARROTH,
   KHEZU,
@@ -352,4 +430,7 @@ export const MONSTERS: readonly UnitDefinition[] = [
   NARGACUGA,
   LAGIACRUS,
   TIGREX,
+  ODOGARON,
+  LUNAGARON,
+  MAGNAMALO,
 ];

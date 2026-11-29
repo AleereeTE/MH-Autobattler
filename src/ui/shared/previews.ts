@@ -38,6 +38,7 @@ export function combatUnitPreview(unit: FrameUnit): HTMLElement {
     unit.chilled ? 'Ralenti' : null,
     unit.poisoned ? 'Empoisonné (soins −40 %)' : null,
     unit.paralyzed ? 'Paralysé' : null,
+    unit.hellfire ? 'Marque infernale' : null,
     unit.hasted ? 'Accéléré' : null,
     unit.casting ? 'Incante sa compétence' : null,
     unit.enraged ? 'Enragé' : null,

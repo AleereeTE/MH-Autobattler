@@ -237,6 +237,12 @@ Les couleurs sont des variables CSS (`--cost-1` à `--cost-6`, `--side-player`, 
 - **Moteur** : l'événement `skillCast` porte `master: true` pour une compétence secrète. Le replay en tire `Frame.ultimate` (2,5 s), que `scenes.ts` transforme en bandeau dessiné par `board-canvas.ts` (portrait, nom de l'unité, nom du sort).
 - **Cri** : déposer un son dans `src/assets/sounds/`, nommé d'après l'identifiant de l'unité (`fatalis.mp3`, `alatreon.ogg`, `dire-miralis.wav`). `ui/shared/roars.ts` les trouve avec `import.meta.glob` et `UltimateCue` joue le cri une fois, au début du bandeau. Sans fichier, pas de son.
 
+### Traits propres et nouvelles mécaniques de trait
+
+- **Trait principal propre** : `UnitDefinition.elementTrait` remplace le trait d'élément dans `unitTraitIds` (`rules/traits.ts`). Magnamalo garde l'élément Feu pour ses dégâts et sa couleur, mais compte pour Feu infernal.
+- **Instinct de meute** (Wyverne à crocs) : `dealDamage` retient l'auteur du dernier coup (`CombatUnit.lastHitBy`). À la résolution des K.O. (`combat/step.ts`), si c'est une unité de la meute, toutes les unités de la meute de son camp gagnent un cumul (`packStacks`), compté dans `attackSpeedOf`.
+- **Marque infernale** (Feu infernal) : effet sur coup (`OnHitEffects.hellfire`), posé par `combat/status/hellfire.ts`, qui fait aussi exploser la marque au bout de son délai (cause de dégâts `hellfire`, zone animée comme une compétence). Statut `hellfire` dans le replay : pastille violette sur le jeton.
+
 ### Version boss
 
 - **Données** : `UnitDefinition.bossSkill` (facultatif), dans `data/units/boss-skills.ts` ; réglages communs (mi-vie, escorte) dans `data/boss-version.ts` ; bonus de statistiques par stage dans `BossRule.bonus` (`data/run-balance.ts`).

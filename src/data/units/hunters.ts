@@ -262,4 +262,29 @@ export const LEA: UnitDefinition = {
   },
 };
 
-export const HUNTERS: readonly UnitDefinition[] = [GARRICK, HELGA, AKIRA, LYSA, SYLVAIN, ODETTE, BRANN, ONDINE, MIRA, KAEDE, DORIAN, LEA];
+/** Nadia (Monster Hunter Wilds), au Fusarbalète léger. ✅ Concept validé le 2026-11-28 · ⚠️ valeurs provisoires. */
+export const NADIA: UnitDefinition = {
+  id: 'nadia',
+  name: 'Nadia',
+  kind: 'hunter',
+  weapon: 'Fusarbalète léger',
+  role: 'dps',
+  element: 'thunder',
+  cost: 3,
+  traits: ['guild', 'catalyst'],
+  stats: { hp: 700, attack: 52, elementalPower: 45, critChance: 0.15, armor: 15, elementalResist: 20, attackSpeed: 0.75, range: 4, maxEnergy: 70, energyRegenBonus: 0 },
+  skill: {
+    id: 'rafale',
+    name: 'Rafale',
+    description:
+      'Trois tirs de 60/90/135 + 120/150/180 % de la puissance élémentaire : sur sa cible, l’ennemi le plus faible et l’ennemi le plus éloigné.',
+    castTime: 0.5,
+    effects: [
+      { kind: 'damage', target: 'currentTarget', damageType: 'elemental', base: [60, 90, 135], ratios: [{ stat: 'elementalPower', ratio: 1.2 }] },
+      { kind: 'damage', target: 'lowestHpEnemy', damageType: 'elemental', base: [60, 90, 135], ratios: [{ stat: 'elementalPower', ratio: 1.2 }] },
+      { kind: 'damage', target: 'farthestEnemy', damageType: 'elemental', base: [60, 90, 135], ratios: [{ stat: 'elementalPower', ratio: 1.2 }] },
+    ],
+  },
+};
+
+export const HUNTERS: readonly UnitDefinition[] = [GARRICK, HELGA, AKIRA, LYSA, SYLVAIN, ODETTE, BRANN, ONDINE, MIRA, KAEDE, DORIAN, LEA, NADIA];

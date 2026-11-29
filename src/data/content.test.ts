@@ -11,11 +11,11 @@ import { UNITS } from './units/index.ts';
 
 /** Vérifie que le contenu du prototype respecte ce qui a été validé (docs/prototype-content.md). */
 describe('contenu du prototype', () => {
-  it('contient 12 chasseurs et 23 monstres, de coût 1 à 6', () => {
-    expect(UNITS.filter((u) => u.kind === 'hunter')).toHaveLength(12);
-    expect(UNITS.filter((u) => u.kind === 'monster')).toHaveLength(23);
+  it('contient 13 chasseurs et 26 monstres, de coût 1 à 6', () => {
+    expect(UNITS.filter((u) => u.kind === 'hunter')).toHaveLength(13);
+    expect(UNITS.filter((u) => u.kind === 'monster')).toHaveLength(26);
     const count = (cost: number) => UNITS.filter((u) => u.cost === cost).length;
-    expect([1, 2, 3, 4, 5, 6].map(count)).toEqual([8, 7, 6, 6, 5, 3]);
+    expect([1, 2, 3, 4, 5, 6].map(count)).toEqual([8, 8, 8, 7, 5, 3]);
   });
 
   it('réserve le coût 6 aux 3 Dragons noirs, qui ne sont pas Dragons anciens', () => {
@@ -51,19 +51,27 @@ describe('contenu du prototype', () => {
     expect(new Set(UNITS.map((u) => u.id)).size).toBe(UNITS.length);
   });
 
-  it('répartit les rôles : 7 tanks, 12 bruisers, 11 DPS, 5 supports', () => {
+  it('répartit les rôles : 7 tanks, 14 bruisers, 13 DPS, 5 supports', () => {
     const count = (role: string) => UNITS.filter((u) => u.role === role).length;
-    expect([count('tank'), count('bruiser'), count('dps'), count('support')]).toEqual([7, 12, 11, 5]);
+    expect([count('tank'), count('bruiser'), count('dps'), count('support')]).toEqual([7, 14, 13, 5]);
   });
 
-  it('range les monstres dans leurs familles : 3 Léviathans et 3 Wyvernes brutes', () => {
+  it('range les monstres dans leurs familles : 3 Léviathans, 3 Wyvernes brutes et 5 Wyvernes à crocs', () => {
     const family = (id: string) => UNITS.filter((u) => u.traits.includes(id)).map((u) => u.id).sort();
     expect(family('leviathan')).toEqual(['lagiacrus', 'mizutsune', 'royal-ludroth']);
     expect(family('brute-wyvern')).toEqual(['anjanath', 'barroth', 'deviljho']);
+    expect(family('fanged-wyvern')).toEqual(['lunagaron', 'magnamalo', 'odogaron', 'tobi-kadachi', 'zinogre']);
   });
 
-  it('a 5 unités Glace, 6 Feu, Foudre, Sans élément, Eau et Dragon', () => {
-    const expected: Record<string, number> = { fire: 6, thunder: 6, ice: 5, neutral: 6, water: 6, dragon: 6 };
+  it('Magnamalo a son propre trait principal, Feu infernal, à la place de Feu', () => {
+    const magnamalo = UNITS.find((u) => u.id === 'magnamalo');
+    expect(magnamalo).toMatchObject({ element: 'fire', elementTrait: 'hellfire' });
+    expect(magnamalo === undefined ? [] : unitTraitIds(magnamalo)).toEqual(['hellfire', 'fanged-wyvern', 'berserker']);
+    expect(UNITS.filter((u) => u.elementTrait !== undefined).map((u) => u.id)).toEqual(['magnamalo']);
+  });
+
+  it('a 6 unités Feu, Glace, Eau et Dragon, 7 Foudre et Sans élément, et 1 Feu infernal', () => {
+    const expected: Record<string, number> = { fire: 6, thunder: 7, ice: 6, neutral: 7, water: 6, dragon: 6, hellfire: 1 };
     for (const [id, count] of Object.entries(expected)) {
       expect(UNITS.filter((u) => unitTraitIds(u)[0] === id), id).toHaveLength(count);
     }

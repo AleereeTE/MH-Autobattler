@@ -222,6 +222,11 @@ export interface UnitDefinition {
   readonly cost: UnitCost;
   /** Traits secondaires ; le trait d'élément est déduit de `element`. */
   readonly traits: readonly TraitId[];
+  /**
+   * Trait principal propre à l'unité, à la place de celui de son élément (Magnamalo : Feu infernal).
+   * L'unité garde son élément pour ses dégâts et sa couleur, mais ne compte pas pour le trait de cet élément.
+   */
+  readonly elementTrait?: TraitId;
   /** Statistiques de base (rang ★1). */
   readonly stats: Stats;
   readonly skill: SkillDefinition;

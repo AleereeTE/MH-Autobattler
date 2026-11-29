@@ -36,7 +36,7 @@ export interface BoardTheme {
   /** Couleurs des zones d'effet qui ne dépendent pas de l'élément du lanceur. */
   readonly areas: Readonly<Record<Exclude<AreaTone, 'damage'>, string>>;
   /** Pastilles des statuts apportés par les objets : poison et paralysie. */
-  readonly statuses: { readonly poison: string; readonly paralysis: string };
+  readonly statuses: { readonly poison: string; readonly paralysis: string; readonly hellfire: string };
   /** Anneau extérieur d'un boss, et sa couleur une fois enragé. */
   readonly boss: string;
   readonly enraged: string;
@@ -86,6 +86,8 @@ export interface SceneUnit {
   readonly hasted?: boolean;
   readonly poisoned?: boolean;
   readonly paralyzed?: boolean;
+  /** Marque infernale (Feu infernal) en attente d'explosion. */
+  readonly hellfire?: boolean;
   /** Version boss : anneau extérieur doré, rouge une fois enragé. */
   readonly boss?: boolean;
   readonly enraged?: boolean;
@@ -322,6 +324,7 @@ function drawStatusDots(ctx: CanvasRenderingContext2D, theme: BoardTheme, unit: 
   if (unit.hasted === true) dots.push(theme.elements.thunder);
   if (unit.poisoned === true) dots.push(theme.statuses.poison);
   if (unit.paralyzed === true) dots.push(theme.statuses.paralysis);
+  if (unit.hellfire === true) dots.push(theme.statuses.hellfire);
   dots.forEach((color, i) => {
     ctx.beginPath();
     ctx.arc(center.x - radius - 1, center.y - 8 + i * 8, 3.5, 0, Math.PI * 2);

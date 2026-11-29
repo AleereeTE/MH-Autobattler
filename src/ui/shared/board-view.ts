@@ -80,7 +80,7 @@ function readTheme(element: Element): BoardTheme {
     text: color('--fg'),
     crit: color('--accent'),
     heal: color('--board-hp'),
-    statuses: { poison: color('--status-poison'), paralysis: color('--status-paralysis') },
+    statuses: { poison: color('--status-poison'), paralysis: color('--status-paralysis'), hellfire: color('--status-hellfire') },
     boss: color('--boss-ring'),
     enraged: color('--boss-enraged'),
     elements: {

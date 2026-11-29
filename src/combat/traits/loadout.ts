@@ -8,8 +8,10 @@ import type { LightningState, OnHitEffects } from '../state.ts';
 export interface TraitLoadout {
   /** Bonus de statistiques que les traits actifs donnent à cette unité. */
   readonly bonuses: readonly StatBonus[];
-  /** Effets que ses coups appliqueront (brûlure, ralentissement). */
+  /** Effets que ses coups appliqueront (brûlure, ralentissement, marque infernale). */
   readonly onHit: OnHitEffects;
+  /** Instinct de meute : vitesse d'attaque gagnée par ennemi mis K.O. par la meute (0 = aucun). */
+  readonly packPerKill: number;
 }
 
 /**
@@ -23,6 +25,7 @@ export function traitLoadout(
 ): TraitLoadout {
   const bonuses: StatBonus[] = [];
   let onHit: OnHitEffects = {};
+  let packPerKill = 0;
 
   for (const id of unitTraitIds(unit)) {
     const effect = active.get(id)?.effect;
@@ -43,12 +46,21 @@ export function traitLoadout(
           chill: { attackSpeedPercent: effect.attackSpeedPercent, durationTicks: secondsToTicks(effect.duration) },
         };
         break;
+      case 'pack':
+        packPerKill = effect.attackSpeedPerKill;
+        break;
+      case 'hellfire':
+        onHit = {
+          ...onHit,
+          hellfire: { delayTicks: secondsToTicks(effect.delay), base: effect.base, ratio: effect.ratio, radius: effect.radius },
+        };
+        break;
       case 'lightning':
       case 'terror':
         break; // effets de camp : voir lightningFor et terrorFor
     }
   }
-  return { bonuses, onHit };
+  return { bonuses, onHit, packPerKill };
 }
 
 /** Éclairs du trait Foudre si ce camp l'a activé, sinon null. */

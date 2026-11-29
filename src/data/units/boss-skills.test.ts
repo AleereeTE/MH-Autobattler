@@ -13,9 +13,9 @@ describe('compétences de boss', () => {
   const bosses = BOSSES_BY_STAGE.flatMap((rule) => [rule, ...(rule.rare === undefined ? [] : [rule.rare])]).flatMap(candidates);
   const bossIds = new Set(bosses.map((unit) => unit.id));
 
-  it('les 11 boss possibles en ont une, et eux seuls', () => {
+  it('les 12 boss possibles en ont une, et eux seuls', () => {
     expect([...bossIds].sort()).toEqual(
-      ['alatreon', 'dire-miralis', 'fatalis', 'kirin', 'lagiacrus', 'legiana', 'namielle', 'nargacuga', 'rathalos', 'safi-jiiva', 'teostra'].sort(),
+      ['alatreon', 'dire-miralis', 'fatalis', 'kirin', 'lagiacrus', 'legiana', 'lunagaron', 'namielle', 'nargacuga', 'rathalos', 'safi-jiiva', 'teostra'].sort(),
     );
     for (const unit of UNITS) expect(unit.bossSkill !== undefined, unit.id).toBe(bossIds.has(unit.id));
   });

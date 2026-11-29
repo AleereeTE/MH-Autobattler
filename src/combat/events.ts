@@ -60,8 +60,8 @@ export interface TraitSummary {
 export type Winner = Side | null;
 export type CombatEndReason = 'elimination' | 'safetyLimit';
 /** `item` : dégâts d'un effet d'objet (Éveil élémentaire, Attaque explosion…). */
-export type DamageCause = 'attack' | 'skill' | 'burn' | 'lightning' | 'item' | 'poison';
-export type StatusKind = 'burn' | 'chill' | 'haste' | 'poison' | 'paralysis';
+export type DamageCause = 'attack' | 'skill' | 'burn' | 'lightning' | 'item' | 'poison' | 'hellfire';
+export type StatusKind = 'burn' | 'chill' | 'haste' | 'poison' | 'paralysis' | 'hellfire';
 export type SkillEffectKind = SkillEffect['kind'];
 
 type At<T> = T & { readonly tick: number };

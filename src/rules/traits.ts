@@ -3,9 +3,9 @@ import type { Equipment } from '../data/items.ts';
 import { elementTraitId, findTrait, type TraitDefinition, type TraitTier } from '../data/traits.ts';
 import { countObjects } from './equipment.ts';
 
-/** Traits d'une unité : son élément (trait principal) puis ses traits secondaires. */
+/** Traits d'une unité : son élément (ou son trait principal propre, comme Feu infernal) puis ses traits secondaires. */
 export function unitTraitIds(unit: UnitDefinition): TraitId[] {
-  return [elementTraitId(unit.element), ...unit.traits];
+  return [unit.elementTrait ?? elementTraitId(unit.element), ...unit.traits];
 }
 
 /** Unités en plus pour certains traits (talents de chasseur Insigne, Blason, Couronne). */

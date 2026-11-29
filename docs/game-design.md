@@ -232,7 +232,7 @@ L'Extrait ajoute **+1 énergie par seconde** au gain passif de l'unité qui le p
   - **Wyverne brute (Masse)** : les Wyvernes brutes gagnent des PV max ;
   - **Wyverne à crocs** : prévue quand il y aura au moins 3 Wyvernes à crocs.
 - Les traits secondaires renforcent les unités du trait.
-- **Paliers** : **2 / 4 / 6** pour les traits d'au moins 6 unités (Feu, Foudre, Eau, Dragon, Sans élément, Guilde, Berserker, Bastion, Catalyseur, Wyverne volante) ; **2 / 4** pour Glace (5 unités, en attendant une 6e) ; **2 / 3** pour les petites familles (Léviathan, Wyverne brute) ; 1 / 2 / 3 pour Dragon ancien et 1 pour Dragon noir. Le premier palier garde son effet, celui du milieu reprend l'ancien palier 3, et le palier du haut vaut environ ×1,6 celui du milieu.
+- **Paliers** : **2 / 4 / 6** pour les traits d'au moins 6 unités (Feu, Glace, Foudre, Eau, Dragon, Sans élément, Guilde, Berserker, Bastion, Catalyseur, Wyverne volante) ; **2 / 4** pour Wyverne à crocs (5 unités) ; **2 / 3** pour les petites familles (Léviathan, Wyverne brute) ; 1 / 2 / 3 pour Dragon ancien ; 1 pour Dragon noir et pour Feu infernal (trait propre à Magnamalo). Le premier palier garde son effet, celui du milieu reprend l'ancien palier 3, et le palier du haut vaut environ ×1,6 celui du milieu.
 - **Couleur des synergies** : un palier atteint s'affiche en **bronze** (premier palier), **argent** (deuxième) ou **or** (dernier). Le dernier palier est toujours or : un trait à 2 paliers passe de bronze à or, et le Dragon noir (1 palier) est or d'emblée. Chaque synergie porte aussi l'insigne de son trait.
 - Valeurs des paliers : voir [prototype-content.md](prototype-content.md). Elles évolueront avec l'arrivée de nouvelles unités.
 
@@ -260,7 +260,7 @@ Note technique : le moteur contiendra une limite de sécurité très élevée po
 ### 6.1 Types de dégâts
 
 - **Attaques de base** : dégâts physiques, basés sur l'attaque brute, réduits par l'armure.
-- **Compétences** : leur type de dégâts dépend de l'élément de l'unité.
+- **Compétences** : ✅ dégâts = valeur de base (selon le rang ★) + ratio × statistique (attaque brute, puissance élémentaire ou PV), sans amplification globale à la TFT (confirmé le 2026-11-28). Leur type de dégâts dépend de l'élément de l'unité.
   - **Unités sans élément** : ratios purement basés sur l'attaque brute ; dégâts physiques, réduits par l'armure.
   - **Unités élémentaires** : majoritairement des dégâts élémentaires, amplifiés par la puissance élémentaire et réduits par la résistance élémentaire.
   - Conséquence : la Gemme ne sert à rien sur une unité sans élément, et l'Os renforce surtout les attaques de base d'une unité élémentaire. Le bon choix de matériaux dépend donc de l'unité qui les porte.
@@ -360,7 +360,7 @@ Les valeurs de départ (zennys, relance, amélioration, revente, probabilités, 
   - ✅ **Escorte réduite** : ⚠️ la moitié des places et du budget habituels.
   - Le jeton du boss porte un anneau et une couronne dorés, rouges une fois enragé ; sa fiche (clic droit) montre sa compétence de boss.
   - La capture du boss donne sa version unité (sans bonus ni compétence de boss).
-- **Première version** : uniquement des monstres. Le budget sert à recruter des monstres (selon leur coût) puis à monter leur rang. Les boss étaient alors une **escouade renforcée** (un grand monstre entouré d'une escorte complète), remplacée par la version boss le 2026-11-27. Les monstres de coût 4 apparaissent dans les escouades des stages 2 et 3 ; les Dragons anciens ne sont que des boss. Les règles de calcul sont dans [prototype-content.md](prototype-content.md) ⚠️.
+- ✅ **Uniquement des monstres** en ennemis (confirmé le 2026-11-28, pas de chasseurs ennemis). Le budget sert à recruter des monstres (selon leur coût) puis à monter leur rang. Les boss étaient alors une **escouade renforcée** (un grand monstre entouré d'une escorte complète), remplacée par la version boss le 2026-11-27. Les monstres de coût 4 apparaissent dans les escouades des stages 2 et 3 ; les Dragons anciens ne sont que des boss. Les règles de calcul sont dans [prototype-content.md](prototype-content.md) ⚠️.
 - L'escouade de la prochaine chasse est visible sur le plateau pendant la préparation.
 - Boss sur plusieurs hexagones et parties cassables : reportés à plus tard.
 
@@ -444,15 +444,15 @@ L'équivalent des augments de TFT (validé le 2026-11-24).
 ## 14. Questions ouvertes
 
 ### Règles
-1. Les ennemis sont-ils uniquement des monstres ?
+1. ~~Les ennemis sont-ils uniquement des monstres ?~~ Tranché le 2026-11-28 : oui, les ennemis restent uniquement des monstres (section 9).
 2. ~~Monstres disponibles uniquement par capture ?~~ Tranché le 2026-11-26 : non, tous restent en boutique (section 10).
 3. ~~Les Dragons anciens en boutique : quel coût ?~~ Tranché : coût 5.
 4. ~~La capture du boss fait-elle toujours partie des choix après un boss ?~~ Tranché le 2026-11-26 : oui, aux stages 1 et 2 (section 10).
-5. Formule des ratios de compétence : valeur de base + ratio × statistique, ou pourcentage d'amplification comme la puissance magique de TFT ?
+5. ~~Formule des ratios de compétence.~~ Tranché le 2026-11-28 : on garde la formule actuelle, valeur de base (selon le rang) + ratio × statistique (section 6.1).
 6. ~~Contenu de la version boss d'un monstre.~~ Tranché le 2026-11-27 (section 9) : bonus de statistiques, rage à mi-vie avec une compétence de boss propre à chaque monstre, escorte réduite.
 7. ~~Informations visibles sur chaque chasse proposée par la carte.~~ Tranché : monstre cible et type de récompense.
 12. ~~Mode infini : renforcement, carte, récompenses, défaites, record.~~ Tranché le 2026-11-24 (section 2.2).
-13. Écart de puissance entre les coûts : une unité de coût 2 ne bat une unité de coût 1 que dans 55 % des cas, et une de coût 3 une de coût 2 dans 55 % des cas aussi (mesure du 2026-11-24). Faut-il renforcer les coûts 2 et 3 (piste testée : PV et attaque +8 % et +12 %) ? Et un Dragon noir bat une unité de coût 5 dans 96 % des cas : est-ce voulu ?
+13. ~~Écart de puissance entre les coûts.~~ Tranché le 2026-11-28 : l'écart est correct. Un duel ignore les rôles (un soigneur de coût 2 n'a pas à battre un DPS ou un tank de coût 1) : pas de renforcement des coûts 2 et 3. Un Dragon noir ★1 est voulu à peu près aussi fort qu'une unité de coût 5 ★2, à cause de sa rareté et de la difficulté de le monter au ★2 (mesure en équipe dans prototype-content.md).
 
 
 ### Confort de jeu
@@ -461,7 +461,7 @@ L'équivalent des augments de TFT (validé le 2026-11-24).
 
 ### Contenu
 10. ~~Effets des 36 objets.~~ Tranché le 2026-11-23 (prototype-content.md).
-11. Unités supplémentaires : arme de chasseur restante (Fusarbalète léger, pour Nadia de Wilds), autres monstres (dont des Wyvernes à crocs) et Dragons anciens.
+11. Unités supplémentaires : ✅ premier lot ajouté le 2026-11-28 (Nadia au Fusarbalète léger, et les Wyvernes à crocs Odogaron, Lunagaron et Magnamalo). Pistes restantes : d'autres Dragons anciens (Velkhana, Nergigante…), des chasseurs à la Volto-hache et à l'Insectoglaive.
 
 ---
 
@@ -498,3 +498,6 @@ L'équivalent des augments de TFT (validé le 2026-11-24).
 - **2026-11-27** : version boss — à mi-vie, le boss s'enrage (une fois) : sa compétence de boss remplace la sienne et son énergie se remplit, avec un bandeau « … s'enrage ! ». 11 compétences de boss validées (Rathalos, Legiana, Nargacuga, Lagiacrus, Kirin, Namielle, Safi'jiiva, Teostra, Fatalis, Alatreon, Dire Miralis). Bonus de statistiques par stage réglés par simulation pour des boss un peu plus durs qu'avant ; escorte réduite à la moitié des places et du budget.
 - **2026-11-28** : sauvegarde du mode run — après chaque action, une seule run, reprise exacte (hasard compris : recharger n'annule rien) ; à l'ouverture, un écran propose « Continuer la run » ou « Nouvelle run ». Les vitesses ×2 et ×4 des combats existaient déjà (question 8).
 - **2026-11-28** : cases Événement — 1 à 2 par stage (étapes 2 à 8), affichées « ? » et découvertes en arrivant, sans combat, sans répétition dans une run tant qu'il en reste ; 10 événements validés : Boîte du Felyne, Œuf de wyverne, Chasseur blessé, Cantine du campement, Médecin de la Guilde, Commission de recherche, Monstre endormi, Caravane renversée, Pari des Felynes, Stèle ancienne (détail dans prototype-content.md).
+- **2026-11-28** : écart de puissance entre les coûts jugé correct (les duels ignorent les rôles) ; un Dragon noir ★1 doit valoir à peu près une unité de coût 5 ★2. Mesure en équipe : Dragons noirs ★1 à 84 % de victoires en moyenne, contre 78 % pour le coût 5 ★2 et 42 % pour le coût 5 ★1 ; aucune valeur changée.
+- **2026-11-28** : les ennemis restent uniquement des monstres (question 1) ; la formule des compétences reste « valeur de base selon le rang + ratio × statistique » (question 5).
+- **2026-11-28** : 4 nouvelles unités — Odogaron (coût 2), Lunagaron (coût 3, Glace), Nadia (coût 3, chasseuse au Fusarbalète léger, Foudre) et Magnamalo (coût 4) ; nouvelle famille Wyverne à crocs (avec Tobi-Kadachi et Zinogre ; Instinct de meute : vitesse d'attaque gagnée à chaque K.O. de la meute) ; Magnamalo a son propre trait, Feu infernal, à la place de Feu (Marque infernale : ses coups marquent la cible, qui explose 3 s plus tard) ; Glace passe à 6 unités et gagne un palier 6 ; Lunagaron devient un boss possible des stages 1 et 2, avec la compétence de boss « Nuit glaciale ». Valeurs réglées par simulation (environ la moyenne de chaque coût).

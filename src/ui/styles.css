@@ -19,6 +19,8 @@
   /* Statuts des objets : poison (violet) et paralysie (jaune pâle). */
   --status-poison: #9b4dca;
   --status-paralysis: #f2e46b;
+  /* Marque infernale de Magnamalo (violet sombre). */
+  --status-hellfire: #b03aa8;
   /* Anneau des boss : doré, puis rouge quand ils s'enragent. */
   --boss-ring: #d9a441;
   --boss-enraged: #e0362c;

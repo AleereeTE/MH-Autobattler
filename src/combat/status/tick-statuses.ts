@@ -3,6 +3,7 @@ import { healUnit } from '../actions/heal.ts';
 import { TICKS_PER_SECOND } from '../constants.ts';
 import { findUnitByUid, type CombatState, type CombatUnit } from '../state.ts';
 import { tickParalysis, tickPoison } from './ailments.ts';
+import { tickHellfire } from './hellfire.ts';
 import { tickModifiers } from './modifiers.ts';
 import { tickShields } from './shields.ts';
 
@@ -18,6 +19,7 @@ export function tickStatuses(state: CombatState, unit: CombatUnit): void {
   tickRegeneration(state, unit);
   tickPoison(state, unit);
   tickParalysis(unit);
+  tickHellfire(state, unit);
 }
 
 /** Garde renforcée : le bonus d'armure et de résistance s'arrête au bout de sa durée. */

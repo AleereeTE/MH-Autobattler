@@ -30,5 +30,7 @@ export function attackSpeedOf(unit: CombatUnit, elapsedSeconds: number): number 
   const fromModifiers = unit.modifiers.reduce((total, modifier) => total + modifier.attackSpeedPercent, 0);
   const ramp = Math.min(unit.stats.attackSpeedRampMax, unit.stats.attackSpeedRampPerSecond * elapsedSeconds);
   const items = itemAttackSpeedBonus(unit, elapsedSeconds);
-  return unit.stats.attackSpeed * Math.max(BALANCE.minAttackSpeedMultiplier, 1 + fromModifiers + ramp + items);
+  // ✅ Instinct de meute : chaque ennemi mis K.O. par la meute ajoute sa part, pour tout le combat.
+  const pack = unit.packStacks * unit.packBonusPerKill;
+  return unit.stats.attackSpeed * Math.max(BALANCE.minAttackSpeedMultiplier, 1 + fromModifiers + ramp + items + pack);
 }

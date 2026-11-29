@@ -24,6 +24,8 @@ export const TRAIT_BADGES: Readonly<Record<string, TraitBadgeStyle>> = {
   'black-dragon': { symbol: '☠️', color: '#4a4a4a' },
   leviathan: { symbol: '🌊', color: '#138d90' },
   'brute-wyvern': { symbol: '🦖', color: '#7e5a3c' },
+  'fanged-wyvern': { symbol: '🐺', color: '#5d6d7e' },
+  hellfire: { symbol: '🟣', color: '#7d3c98' },
 };
 
 const FALLBACK: TraitBadgeStyle = { symbol: '•', color: 'var(--muted)' };

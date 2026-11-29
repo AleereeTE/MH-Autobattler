@@ -5,8 +5,8 @@
 
 ## Périmètre
 
-- **35 unités** : 12 chasseurs (dont Lea au coût 5), 23 monstres (dont 4 Dragons anciens au coût 5 et 3 Dragons noirs au coût 6), coûts 1 à 6.
-- **6 traits d'élément** : Glace (5 unités), Feu, Foudre, Sans élément, Eau et Dragon (6 chacun).
+- **39 unités** : 13 chasseurs (dont Lea au coût 5), 26 monstres (dont 4 Dragons anciens au coût 5 et 3 Dragons noirs au coût 6), coûts 1 à 6 (8 / 8 / 8 / 7 / 5 / 3 unités).
+- **6 traits d'élément** : Feu, Glace, Eau et Dragon (6 unités chacun), Foudre et Sans élément (7 chacun), plus **Feu infernal**, trait propre à Magnamalo à la place de Feu.
 - **9 traits secondaires** : Guilde, Berserker, Bastion, Catalyseur, Wyverne volante, Dragon ancien, Dragon noir, et les traits de famille Léviathan et Wyverne brute.
 - **8 matériaux**, **8 objets avec effet propre**, et une fusion générique pour les 28 autres combinaisons.
 - **Mode bac à sable** : composition libre des deux camps, escouades ennemies prédéfinies, replay du combat et statistiques par unité mises à jour en direct pendant le replay (le résultat n'est annoncé qu'à la fin).
@@ -26,14 +26,14 @@ Les chasseurs portent des noms officiels de la série, avec une arme qu'ils util
 | Fabius (Lance) | Chasseur | Tank | Glace | Bastion | 2 | 1 | **Garde** : bouclier de 160/240/360 + 14/18/21 % des PV max pendant 4 s |
 | Olivia (Marteau) | Chasseur | Bruiser | — | Guilde | 1 | 1 | **Big Bang** : 80/120/180 + 160/200/240 % attaque brute (physique) |
 | Anjanath | Monstre | Bruiser | Feu | Berserker, Wyverne brute | 2 | 1 | **Souffle ardent** : 70/105/160 + 180/225/270 % puiss. élém. sur la cible et ses voisins |
-| Tobi-Kadachi | Monstre | Bruiser | Foudre | Berserker | 2 | 1 | **Charge électrique** : bondit sur l'ennemi le plus faible, 60/90/135 + 180/225/270 % puiss. élém. |
+| Tobi-Kadachi | Monstre | Bruiser | Foudre | Berserker, Wyverne à crocs | 2 | 1 | **Charge électrique** : bondit sur l'ennemi le plus faible, 60/90/135 + 180/225/270 % puiss. élém. |
 | Fiorayne (Grande épée) | Chasseur | DPS | — | Guilde, Berserker | 3 | 1 | **Coup chargé** : incantation de 1 s, puis 150/225/340 + 300/375/450 % attaque brute |
 | Fugen (Doubles lames) | Chasseur | DPS | Foudre | Guilde | 1 | 1 | **Mode démon** : +60 % de vitesse d'attaque pendant 4 s |
 | Hinoa (Arc) | Chasseur | DPS | Glace | Catalyseur | 1 | 4 | **Pluie de flèches** : 50/75/115 + 160/200/240 % puiss. élém. sur l'ennemi le plus éloigné et ses voisins |
 | Rathalos | Monstre | DPS | Feu | Wyverne volante, Catalyseur | 3 | 3 | **Boule de feu** : 120/180/270 + 200/250/300 % puiss. élém. sur la cible et ses voisins |
 | Minoto (Corne de chasse) | Chasseur | Support | Feu | Guilde | 2 | 2 | **Mélodie de soin** : soigne de 80/120/180 + 200/250/300 % puiss. élém. les alliés à 2 cases ou moins |
 | Legiana | Monstre | Support | Glace | Wyverne volante, Catalyseur | 3 | 3 | **Vent glacial** : 35/55/80 + 80/100/120 % puiss. élém. sur la cible et ses voisins, −30 % de vitesse d'attaque pendant 3 s |
-| Zinogre | Monstre | Bruiser | Foudre | Berserker | 4 | 1 | **Supercharge** : bondit sur la cible, 100/150/225 + 220/275/330 % puiss. élém. sur elle et ses voisins |
+| Zinogre | Monstre | Bruiser | Foudre | Berserker, Wyverne à crocs | 4 | 1 | **Supercharge** : bondit sur la cible, 100/150/225 + 220/275/330 % puiss. élém. sur elle et ses voisins |
 | Deviljho | Monstre | Bruiser | Dragon | Berserker, Wyverne brute | 4 | 1 | **Souffle draconique** : 110/165/250 + 200/250/300 % puiss. élém. sur la cible et ses voisins |
 | Mizutsune | Monstre | Support | Eau | Catalyseur, Léviathan | 4 | 3 | **Danse des bulles** : soigne de 120/180/270 + 220/275/330 % puiss. élém. les alliés à 2 cases ou moins |
 | Arlow (Lancecanon) | Chasseur | Tank | Dragon | Guilde, Bastion | 4 | 1 | **Canon de wyverne** : 50/75/115 + 75/94/113 % puiss. élém. aux ennemis adjacents, puis bouclier de 150/225/340 + 15/19/23 % des PV max pendant 4 s |
@@ -54,6 +54,10 @@ Les chasseurs portent des noms officiels de la série, avec une arme qu'ils util
 | Lagiacrus | Monstre | Tank | Foudre | Bastion, Léviathan | 3 | 1 | **Décharge abyssale** : 45/70/100 + 80/100/120 % puiss. élém. aux ennemis à 2 cases ou moins |
 | Luchika (Fusarbalète lourd) | Chasseur | DPS | Dragon | Guilde, Catalyseur | 3 | 4 | **Tir draconique** : 130/195/295 + 320/400/480 % puiss. élém. sur sa cible et ses voisins |
 | Tigrex | Monstre | Bruiser | — | Wyverne volante, Berserker | 4 | 1 | **Rugissement** : 110/165/250 + 180/225/270 % attaque brute (physique) aux ennemis adjacents |
+| Odogaron | Monstre | DPS | — | Wyverne à crocs, Berserker | 2 | 1 | **Griffes sanglantes** : bondit sur l'ennemi le plus faible, 70/105/160 + 180/225/270 % attaque brute (physique), puis +40 % de vitesse d'attaque pendant 4 s |
+| Lunagaron | Monstre | Bruiser | Glace | Wyverne à crocs | 3 | 1 | **Croc de givre** : 90/135/200 + 200/250/300 % puiss. élém. sur la cible et ses voisins, −30 % de vitesse d'attaque pendant 3 s |
+| Nadia (Fusarbalète léger) | Chasseur | DPS | Foudre | Guilde, Catalyseur | 3 | 4 | **Rafale** : trois tirs de 60/90/135 + 120/150/180 % puiss. élém. sur sa cible, l'ennemi le plus faible et l'ennemi le plus éloigné |
+| Magnamalo | Monstre | Bruiser | Feu infernal (dégâts élémentaires, ne compte pas pour Feu) | Wyverne à crocs, Berserker | 4 | 1 | **Feu des enfers** : bondit sur l'ennemi le plus éloigné, 110/165/250 + 200/250/300 % puiss. élém. sur lui et les ennemis à 1 case |
 | Kirin | Monstre | DPS | Foudre | Dragon ancien | 5 | 3 | **Foudre divine** : 200/300/450 + 280/350/420 % puiss. élém. sur l'ennemi le plus faible et ses voisins |
 | Lea (Grande épée) | Chasseur | DPS | Feu | Guilde, Berserker | 5 | 1 | **Rage de la chasseuse** : charge 1 s, puis 200/300/450 + 350/438/525 % attaque brute (physique) sur sa cible et ses voisins ; puis furie 5 s : +40 % de vitesse d'attaque et 20 % de vol de vie |
 
@@ -100,6 +104,18 @@ Mesure sur environ 120 000 combats simulés : chaque unité (★1, sans objet) a
 
 Lea (ajoutée le 2026-11-25, statistiques ★1 : PV 1 100, attaque brute 95, puissance élémentaire 40, critique 20 %, armure 40, résistance 35, vitesse d'attaque 0,65, énergie max 70) : environ 48 % de victoires contre les autres unités de coût 5, sans objet. Son jeton est provisoire : l'icône de Grande épée de Fiorayne (`src/assets/portraits/lea.webp`), à remplacer par un portrait.
 
+Nouvelles unités du 2026-11-28 (test d'échange, 250 tirages × 2 côtés, objectif : la moyenne de leur coût) : Odogaron 49 % (moyenne du coût 2 : 48 %), Lunagaron 46 % et Nadia 43 % (coût 3 : 45,5 %), Magnamalo 48 % (coût 4 : 47 %). Odogaron et Magnamalo ont été affaiblis en cours de réglage (Odogaron d'abord à 55 %, Magnamalo à 58 % avec une marque infernale à 60 + 80 %). Leurs jetons n'ont pas encore de portrait.
+
+Dragons noirs ★1 contre coût 5 (mesure du 2026-11-28, ✅ objectif : un Dragon noir ★1 vaut à peu près une unité de coût 5 ★2). Test d'échange en équipe : 300 combats 6 contre 6 tirés au hasard (niveau 9, coéquipiers et adversaires ★2), joués des deux côtés ; chaque unité mesurée occupe la même place dans les mêmes combats.
+
+| Unité mesurée | Victoires |
+|---|---|
+| Coût 5 ★1 (moyenne) | 42 % |
+| Coût 5 ★2 (moyenne) | 78 % (Kirin 75, Namielle 75, Teostra 77, Safi'jiiva 78, Lea 86) |
+| Dragons noirs ★1 (moyenne) | 84 % (Fatalis 74, Dire Miralis 87, Alatreon 90) |
+
+En duel 1 contre 1, sans coéquipiers, un Dragon noir ★1 bat toujours un coût 5 ★1 mais perd le plus souvent contre un coût 5 ★2 (15 %) : le duel grossit les petits écarts, la mesure en équipe sert de référence.
+
 ⚠️ Ces valeurs restent provisoires : la mesure ne couvre ni les rangs ★2 et ★3, ni les compositions optimisées, et elle surestime sans doute un peu les tanks (une équipe tirée au hasard manque souvent de première ligne).
 
 ⚠️ À surveiller en partie réelle : avec 2 objets par chasseur et 1 par monstre, les chasseurs Guilde passent à 55–72 % contre leur coût (Arlow 72 %, Galleus 66 %). La Guilde partagée ajoute 8 à 14 points, autant que l'ancienne Guilde dans ce cas précis (2 chasseurs à 2 objets : +12 % chacun avec les deux règles).
@@ -110,7 +126,7 @@ Lea (ajoutée le 2026-11-25, statistiques ★1 : PV 1 100, attaque brute 95, pui
 
 ## Traits
 
-Paliers (✅) : **2 / 4 / 6** pour les traits d'au moins 6 unités, **2 / 4** pour Glace (5 unités, en attendant une 6e), **2 / 3** pour Léviathan et Wyverne brute, 1 / 2 / 3 pour Dragon ancien et 1 seul palier pour Dragon noir (1 Dragon noir maximum par plateau). ⚠️ Comme dans TFT, deux exemplaires de la même unité ne comptent qu'une fois.
+Paliers (✅) : **2 / 4 / 6** pour les traits d'au moins 6 unités (Glace compris depuis Lunagaron), **2 / 4** pour Wyverne à crocs (5 unités), **2 / 3** pour Léviathan et Wyverne brute, 1 / 2 / 3 pour Dragon ancien, et 1 seul palier pour Dragon noir (1 Dragon noir maximum par plateau) et Feu infernal (propre à Magnamalo). ⚠️ Comme dans TFT, deux exemplaires de la même unité ne comptent qu'une fois.
 
 ⚠️ Valeurs : le premier palier est inchangé, celui du milieu reprend l'ancien palier 3, et le nouveau palier du haut vaut environ ×1,6 celui du milieu. Exceptions arrondies vers le bas : Bastion 6 à −45 % (au lieu de −48 %) et Berserker 6 à ×2,1 (multiplicateur +0,6 au lieu de +0,64).
 
@@ -122,7 +138,7 @@ Dans les panneaux de synergies, un palier atteint est en **bronze** (premier), *
 |---|---|---|---|
 | Feu | Les coups des unités Feu brûlent : 20 dégâts élémentaires/s pendant 3 s | 40 dégâts/s | 65 dégâts/s (✅ depuis Lea) |
 | Foudre | Toutes les 4 s, un éclair frappe un ennemi au hasard (80 dégâts élémentaires) | Toutes les 3 s, 150 dégâts | Toutes les 2,5 s, 240 dégâts |
-| Glace | Les coups des unités Glace réduisent la vitesse d'attaque de la cible de 20 % pendant 2 s | −35 % | — |
+| Glace | Les coups des unités Glace réduisent la vitesse d'attaque de la cible de 20 % pendant 2 s | −35 % | −50 % (✅ depuis Lunagaron) |
 | Sans élément | +15 % d'attaque brute pour les unités sans élément | +30 % | +50 % |
 | Eau (Source de vie) | Les unités Eau soignent l'allié le plus blessé de 15 % des dégâts qu'elles infligent | 30 % | 50 % |
 | Dragon (Rage draconique) | Les unités Dragon infligent +20 % de dégâts quand leurs PV sont sous 50 % | +40 % | +65 % |
@@ -145,6 +161,10 @@ Autres traits secondaires (paliers propres) :
 | Dragon noir (Terreur) | Monstres | (1) Tant qu'un Dragon noir est en vie, tous les ennemis infligent −15 % de dégâts | — (1 seul Dragon noir par plateau) |
 | Léviathan (Glissade) | Monstres | (2) Les Léviathans esquivent 15 % des attaques de base | (3) 30 % |
 | Wyverne brute (Masse) | Monstres | (2) +15 % de PV max pour les Wyvernes brutes | (3) +30 % |
+| Wyverne à crocs (Instinct de meute) | Monstres | (2) Chaque ennemi mis K.O. par une Wyverne à crocs donne +8 % de vitesse d'attaque à toutes les Wyvernes à crocs, pour tout le combat (cumulable) | (4) +15 % par K.O. |
+| Feu infernal (Marque infernale) | Magnamalo | (1) Les coups de Magnamalo (attaques et compétences) marquent la cible ; 3 s plus tard, la marque explose : 40 + 60 % de sa puissance élémentaire à la cible et aux ennemis à 1 case. Une cible déjà marquée garde sa marque | — |
+
+⚠️ Instinct de meute : l'auteur du K.O. est la dernière unité à avoir infligé des dégâts à l'ennemi (brûlure et explosions comprises). Feu infernal : l'explosion ne pose pas de nouvelle marque et ne compte pas comme un coup pour les objets.
 
 ⚠️ Esquive : une attaque esquivée n'inflige ni dégâts ni effet d'élément, mais l'attaquant gagne quand même son énergie.
 
@@ -298,17 +318,18 @@ Bonus de statistiques (s'ajoutent au renforcement du mode infini), réglés pour
 
 | Boss | Compétence de boss |
 |---|---|
-| Rathalos | **Triple boule de feu** (incantation 1 s) : trois boules de feu de 90/135/200 + 150 % puiss. élém., sur sa cible, l'ennemi le plus faible et le plus éloigné, chacune avec ses voisins |
-| Legiana | **Blizzard** (1 s) : 60/90/135 + 100 % puiss. élém. à tous les ennemis, −40 % de vitesse d'attaque pendant 4 s |
-| Nargacuga | **Yeux rouges** (0,25 s) : bondit sur l'ennemi le plus faible, 120/180/270 + 240 % attaque brute (physique) sur lui et ses voisins, puis +60 % de vitesse d'attaque et 25 % de vol de vie pendant 5 s |
-| Lagiacrus | **Surcharge** (0,5 s) : 70/105/160 + 120 % puiss. élém. aux ennemis à 3 cases ou moins, −30 % de vitesse d'attaque pendant 3 s, puis bouclier de 20 % de ses PV max pendant 5 s |
-| Kirin | **Charge foudroyante** (0,5 s) : bondit sur l'ennemi le plus éloigné, 180/270/405 + 240 % puiss. élém. sur lui et les ennemis à 2 cases, puis +40 % de vitesse d'attaque pendant 5 s |
-| Namielle | **Raz-de-marée** (0,75 s) : 110/165/250 + 150 % puiss. élém. sur sa cible et les ennemis à 3 cases d'elle, soin de tous les alliés de 150/225/340 + 150 % puiss. élém. |
-| Safi'jiiva | **Étoile de saphir** (2 s) : 400/600/900 + 500 % puiss. élém. sur sa cible et les ennemis à 2 cases d'elle, puis 30 % de vol de vie pendant 6 s |
-| Teostra | **Supernova totale** (2,5 s) : 300/450/675 + 350 % puiss. élém. à tous les ennemis |
-| Fatalis | **Souffle balayant** (2 s) : 350/525/790 + 450 % puiss. élém. à tous les ennemis, puis +40 % de vitesse d'attaque pendant 6 s |
-| Alatreon | **Bascule élémentaire** (1 s, passage en mode feu) : 300/450/675 + 400 % puiss. élém. sur sa cible et les ennemis à 3 cases d'elle, puis +50 % de vitesse d'attaque pendant 6 s |
-| Dire Miralis | **Cœur en fusion** (0,5 s) : bouclier de 30 % de ses PV max pendant 6 s, puis 250/375/565 + 300 % puiss. élém. aux ennemis à 3 cases ou moins, −30 % de vitesse d'attaque pendant 3 s |
+| Rathalos | **Triple boule de feu** (incantation 1 s) : trois boules de feu de 90/135/200 + 150/188/225 % puiss. élém., sur sa cible, l'ennemi le plus faible et le plus éloigné, chacune avec ses voisins |
+| Legiana | **Blizzard** (1 s) : 60/90/135 + 100/125/150 % puiss. élém. à tous les ennemis, −40 % de vitesse d'attaque pendant 4 s |
+| Nargacuga | **Yeux rouges** (0,25 s) : bondit sur l'ennemi le plus faible, 120/180/270 + 240/300/360 % attaque brute (physique) sur lui et ses voisins, puis +60 % de vitesse d'attaque et 25 % de vol de vie pendant 5 s |
+| Lagiacrus | **Surcharge** (0,5 s) : 70/105/160 + 120/150/180 % puiss. élém. aux ennemis à 3 cases ou moins, −30 % de vitesse d'attaque pendant 3 s, puis bouclier de 20/25/30 % de ses PV max pendant 5 s |
+| Lunagaron | **Nuit glaciale** (0,75 s, ✅ 2026-11-28) : 80/120/180 + 140/175/210 % puiss. élém. aux ennemis à 2 cases ou moins, −40 % de vitesse d'attaque pendant 4 s, puis +40 % de vitesse d'attaque pendant 5 s |
+| Kirin | **Charge foudroyante** (0,5 s) : bondit sur l'ennemi le plus éloigné, 180/270/405 + 240/300/360 % puiss. élém. sur lui et les ennemis à 2 cases, puis +40 % de vitesse d'attaque pendant 5 s |
+| Namielle | **Raz-de-marée** (0,75 s) : 110/165/250 + 150/188/225 % puiss. élém. sur sa cible et les ennemis à 3 cases d'elle, soin de tous les alliés de 150/225/340 + 150/188/225 % puiss. élém. |
+| Safi'jiiva | **Étoile de saphir** (2 s) : 400/600/900 + 500/625/750 % puiss. élém. sur sa cible et les ennemis à 2 cases d'elle, puis 30 % de vol de vie pendant 6 s |
+| Teostra | **Supernova totale** (2,5 s) : 300/450/675 + 350/438/525 % puiss. élém. à tous les ennemis |
+| Fatalis | **Souffle balayant** (2 s) : 350/525/790 + 450/563/675 % puiss. élém. à tous les ennemis, puis +40 % de vitesse d'attaque pendant 6 s |
+| Alatreon | **Bascule élémentaire** (1 s, passage en mode feu) : 300/450/675 + 400/500/600 % puiss. élém. sur sa cible et les ennemis à 3 cases d'elle, puis +50 % de vitesse d'attaque pendant 6 s |
+| Dire Miralis | **Cœur en fusion** (0,5 s) : bouclier de 30/38/45 % de ses PV max pendant 6 s, puis 250/375/565 + 300/375/450 % puiss. élém. aux ennemis à 3 cases ou moins, −30 % de vitesse d'attaque pendant 3 s |
 
 ### Récompenses (1 parmi 3)
 

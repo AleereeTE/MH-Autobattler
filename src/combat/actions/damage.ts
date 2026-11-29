@@ -54,6 +54,8 @@ export function dealDamage(state: CombatState, source: CombatUnit, target: Comba
   if (!isDamageOverTime(hit)) target.hitsTaken += 1;
   const absorbed = absorbWithShields(target, amount);
   target.hp -= amount - absorbed;
+  // Auteur du K.O. éventuel (Instinct de meute).
+  target.lastHitBy = source.uid;
 
   state.events.push({
     type: 'damage',
@@ -84,9 +86,9 @@ export function dealDamage(state: CombatState, source: CombatUnit, target: Comba
   return amount;
 }
 
-/** Dégâts sur la durée (brûlure, poison) : ce ne sont pas des « coups » pour les objets. */
+/** Dégâts sur la durée (brûlure, poison) et explosions de marque : ce ne sont pas des « coups » pour les objets. */
 function isDamageOverTime(hit: Hit): boolean {
-  return hit.cause === 'burn' || hit.cause === 'poison';
+  return hit.cause === 'burn' || hit.cause === 'poison' || hit.cause === 'hellfire';
 }
 
 /** ✅ Garde : les attaques de base subies font moins de dégâts (et ne sont jamais critiques, voir basicAttack). */

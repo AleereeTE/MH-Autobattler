@@ -111,6 +111,10 @@ function createUnit(
     defenseBuff: null,
     poison: null,
     paralyzedTicks: 0,
+    packBonusPerKill: loadout.packPerKill,
+    packStacks: 0,
+    lastHitBy: null,
+    hellfireMark: null,
   };
 }
 

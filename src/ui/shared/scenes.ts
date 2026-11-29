@@ -79,6 +79,7 @@ export function frameScene(frame: Frame, portraits: PortraitStore): BoardScene {
       hasted: unit.hasted,
       poisoned: unit.poisoned,
       paralyzed: unit.paralyzed,
+      hellfire: unit.hellfire,
       boss: unit.boss,
       enraged: unit.enraged,
     })),

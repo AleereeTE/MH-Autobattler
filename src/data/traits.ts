@@ -2,8 +2,8 @@ import type { Element, StatBonus, TraitId, UnitKind } from './definitions.ts';
 
 /**
  * Traits et synergies du prototype (docs/prototype-content.md).
- * ✅ Paliers 2 / 4 / 6 pour les traits d'au moins 6 unités (Feu compris depuis Lea), 2 / 4 pour Glace (5 unités, en attendant une 6e),
- * 2 / 3 pour les petites familles (Léviathan, Wyverne brute).
+ * ✅ Paliers 2 / 4 / 6 pour les traits d'au moins 6 unités (Feu depuis Lea, Glace depuis Lunagaron), 2 / 4 pour la famille
+ * Wyverne à crocs (5 unités), 2 / 3 pour les petites familles (Léviathan, Wyverne brute), 1 pour les traits propres à une unité.
  * ⚠️ Toutes les valeurs sont provisoires (palier du haut ≈ ×1,6 celui du milieu).
  */
 
@@ -22,7 +22,14 @@ export type TraitEffect =
   /** Un éclair frappe régulièrement un ennemi au hasard (Foudre). */
   | { readonly kind: 'lightning'; readonly damage: number; readonly interval: number }
   /** Tant qu'une unité du trait est en vie, les ennemis infligent moins de dégâts (Dragon noir : 0,15 = −15 %). */
-  | { readonly kind: 'terror'; readonly enemyDamageReduction: number };
+  | { readonly kind: 'terror'; readonly enemyDamageReduction: number }
+  /** Chaque ennemi mis K.O. par une unité du trait donne de la vitesse d'attaque à toutes celles du camp, cumulable (Wyverne à crocs). */
+  | { readonly kind: 'pack'; readonly attackSpeedPerKill: number }
+  /**
+   * Les coups de l'unité marquent la cible ; au bout de `delay` secondes, la marque explose : base + ratio × puissance
+   * élémentaire de l'unité, en dégâts élémentaires, à la cible et aux ennemis à `radius` cases (Feu infernal).
+   */
+  | { readonly kind: 'hellfire'; readonly delay: number; readonly base: number; readonly ratio: number; readonly radius: number };
 
 /**
  * ✅ Guilde (2026-11-24) : chaque objet porté par une unité Guilde renforce toutes les unités Guilde,
@@ -81,6 +88,8 @@ export const TRAITS: readonly TraitDefinition[] = [
     tiers: [
       { count: 2, effect: { kind: 'chill', attackSpeedPercent: -0.2, duration: 2 }, description: 'Les coups des unités Glace ralentissent la cible de 20 % pendant 2 s' },
       { count: 4, effect: { kind: 'chill', attackSpeedPercent: -0.35, duration: 2 }, description: 'Les coups des unités Glace ralentissent la cible de 35 % pendant 2 s' },
+      // ✅ Palier 6 ajouté avec Lunagaron, 6e unité Glace (2026-11-28) · ⚠️ valeur provisoire.
+      { count: 6, effect: { kind: 'chill', attackSpeedPercent: -0.5, duration: 2 }, description: 'Les coups des unités Glace ralentissent la cible de 50 % pendant 2 s' },
     ],
   },
   {
@@ -255,6 +264,39 @@ export const TRAITS: readonly TraitDefinition[] = [
     tiers: [
       { count: 2, effect: { kind: 'statBonus', bonus: { hpPercent: 0.15 } }, description: 'Masse : +15 % de PV max pour les Wyvernes brutes' },
       { count: 3, effect: { kind: 'statBonus', bonus: { hpPercent: 0.3 } }, description: 'Masse : +30 % de PV max pour les Wyvernes brutes' },
+    ],
+  },
+  {
+    // ✅ Famille ajoutée le 2026-11-28 (Tobi-Kadachi, Odogaron, Lunagaron, Zinogre, Magnamalo) · ⚠️ valeurs provisoires.
+    id: 'fanged-wyvern',
+    name: 'Wyverne à crocs',
+    category: 'secondary',
+    restrictedTo: 'monster',
+    tiers: [
+      {
+        count: 2,
+        effect: { kind: 'pack', attackSpeedPerKill: 0.08 },
+        description: 'Instinct de meute : chaque ennemi mis K.O. par une Wyverne à crocs donne +8 % de vitesse d’attaque à toutes les Wyvernes à crocs (cumulable)',
+      },
+      {
+        count: 4,
+        effect: { kind: 'pack', attackSpeedPerKill: 0.15 },
+        description: 'Instinct de meute : chaque ennemi mis K.O. par une Wyverne à crocs donne +15 % de vitesse d’attaque à toutes les Wyvernes à crocs (cumulable)',
+      },
+    ],
+  },
+  {
+    // ✅ Trait propre à Magnamalo, à la place de Feu (2026-11-28) · ⚠️ valeurs provisoires.
+    id: 'hellfire',
+    name: 'Feu infernal',
+    category: 'element',
+    restrictedTo: 'monster',
+    tiers: [
+      {
+        count: 1,
+        effect: { kind: 'hellfire', delay: 3, base: 40, ratio: 0.6, radius: 1 },
+        description: 'Marque infernale : les coups de Magnamalo marquent la cible ; 3 s plus tard, la marque explose : 40 + 60 % de sa puissance élémentaire à la cible et aux ennemis à 1 case',
+      },
     ],
   },
   {

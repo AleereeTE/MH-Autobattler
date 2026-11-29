@@ -35,6 +35,8 @@ export interface Burn {
 export interface OnHitEffects {
   readonly burn?: { readonly damagePerSecond: number; readonly durationTicks: number };
   readonly chill?: { readonly attackSpeedPercent: number; readonly durationTicks: number };
+  /** Marque infernale (Feu infernal) : explosion différée de base + ratio × puissance élémentaire. */
+  readonly hellfire?: { readonly delayTicks: number; readonly base: number; readonly ratio: number; readonly radius: number };
 }
 
 /** Éclairs du trait Foudre, propres à un camp. */
@@ -91,6 +93,14 @@ export interface CombatUnit {
   poison: Burn | null;
   /** Ticks de paralysie restants (Attaque paralysie) : l'unité n'agit pas tant qu'il en reste. */
   paralyzedTicks: number;
+  /** Instinct de meute (Wyverne à crocs) : vitesse d'attaque gagnée par ennemi mis K.O. par la meute (0 = hors meute). */
+  readonly packBonusPerKill: number;
+  /** Ennemis mis K.O. par la meute depuis le début du combat. */
+  packStacks: number;
+  /** Dernière unité à lui avoir infligé des dégâts : elle compte comme l'auteur du K.O. */
+  lastHitBy: number | null;
+  /** Marque infernale posée sur l'unité (Feu infernal), qui explosera au bout de son délai. */
+  hellfireMark: { readonly sourceUid: number; remainingTicks: number } | null;
 }
 
 export interface CombatState {

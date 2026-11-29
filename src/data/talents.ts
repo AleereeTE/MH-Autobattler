@@ -69,7 +69,7 @@ export interface TalentDefinition {
 }
 
 /** Traits que les talents Insigne, Blason et Couronne ne tirent jamais. */
-export const TALENT_TRAIT_EXCLUDED: readonly TraitId[] = ['elder-dragon', 'black-dragon'];
+export const TALENT_TRAIT_EXCLUDED: readonly TraitId[] = ['elder-dragon', 'black-dragon', 'hellfire'];
 
 const team = (bonus: StatBonus): TalentEffect => ({ kind: 'combatBonus', target: 'team', bonus });
 

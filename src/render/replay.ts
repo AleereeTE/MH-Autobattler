@@ -39,6 +39,8 @@ export interface FrameUnit {
   hasted: boolean;
   poisoned: boolean;
   paralyzed: boolean;
+  /** Marque infernale en attente d'explosion. */
+  hellfire: boolean;
 }
 
 export interface FloatingText {
@@ -111,6 +113,7 @@ interface Tracker {
   hastedUntil: number;
   poisonedUntil: number;
   paralyzedUntil: number;
+  hellfireUntil: number;
 }
 
 function createTracker(snapshot: UnitSnapshot): Tracker {
@@ -141,6 +144,7 @@ function createTracker(snapshot: UnitSnapshot): Tracker {
       hasted: false,
       poisoned: false,
       paralyzed: false,
+      hellfire: false,
     },
     move: null,
     castingUntil: -1,
@@ -150,6 +154,7 @@ function createTracker(snapshot: UnitSnapshot): Tracker {
     hastedUntil: -1,
     poisonedUntil: -1,
     paralyzedUntil: -1,
+    hellfireUntil: -1,
   };
 }
 
@@ -218,6 +223,7 @@ export function createReplay(events: readonly CombatEvent[]): Replay {
             if (event.status === 'chill') tracker.chilledUntil = Math.max(tracker.chilledUntil, until);
             if (event.status === 'haste') tracker.hastedUntil = until;
             if (event.status === 'poison') tracker.poisonedUntil = until;
+            if (event.status === 'hellfire') tracker.hellfireUntil = until;
             if (event.status === 'paralysis') tracker.paralyzedUntil = Math.max(tracker.paralyzedUntil, until);
           }
           break;
@@ -303,4 +309,5 @@ function finalize(tracker: Tracker, tick: number): void {
   unit.hasted = unit.alive && tick < tracker.hastedUntil;
   unit.poisoned = unit.alive && tick < tracker.poisonedUntil;
   unit.paralyzed = unit.alive && tick < tracker.paralyzedUntil;
+  unit.hellfire = unit.alive && tick < tracker.hellfireUntil;
 }

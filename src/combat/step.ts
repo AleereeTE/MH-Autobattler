@@ -1,8 +1,8 @@
 import { BALANCE } from '../data/balance.ts';
-import { ENERGY_SNAPSHOT_TICKS, SAFETY_LIMIT_TICKS, secondsToTicks } from './constants.ts';
+import { ENERGY_SNAPSHOT_TICKS, SAFETY_LIMIT_TICKS, TICKS_PER_SECOND, secondsToTicks } from './constants.ts';
 import type { CombatEndEvent } from './events.ts';
 import { checkEnrage } from './skills/enrage.ts';
-import type { CombatState, Side } from './state.ts';
+import { findUnitByUid, type CombatState, type CombatUnit, type Side } from './state.ts';
 import { tickLightning } from './traits/lightning.ts';
 import { updateUnit } from './unit-turn.ts';
 
@@ -49,7 +49,23 @@ function resolveKnockouts(state: CombatState): void {
     unit.burn = null;
     unit.shields = [];
     unit.modifiers = [];
+    unit.hellfireMark = null;
     state.events.push({ type: 'death', tick: state.tick, uid: unit.uid });
+    rewardPack(state, unit);
+  }
+}
+
+/**
+ * ✅ Instinct de meute (Wyverne à crocs) : un ennemi mis K.O. par une unité de la meute donne
+ * de la vitesse d'attaque à toutes les unités de la meute de son camp encore en vie.
+ */
+function rewardPack(state: CombatState, fallen: CombatUnit): void {
+  const killer = fallen.lastHitBy === null ? undefined : findUnitByUid(state, fallen.lastHitBy);
+  if (killer === undefined || killer.side === fallen.side || killer.packBonusPerKill <= 0) return;
+  for (const ally of state.units) {
+    if (ally.side !== killer.side || !ally.alive || ally.hp <= 0 || ally.packBonusPerKill <= 0) continue;
+    ally.packStacks += 1;
+    state.events.push({ type: 'status', tick: state.tick, uid: ally.uid, status: 'haste', durationTicks: TICKS_PER_SECOND });
   }
 }
 
