@@ -20,7 +20,7 @@ Projet personnel, jamais publié : les noms et monstres officiels de la série s
 3. **Moteur de combat** : en place, avec tests automatisés.
 4. **Prototype jouable** : bac à sable fait ([docs/prototype-content.md](docs/prototype-content.md)).
 5. **Extension du gameplay** : en cours. Fait : rangs ★, zones d'effet animées, jetons illustrés, bilan en direct, première version du mode run (30 chasses, boutique, réserve, fusion automatique, économie, récompenses simplifiées), unités de coût 4 à 6 (Dragons anciens, Dragons noirs), éléments Eau et Dragon, paliers 2 / 4 / 6, planificateur d'équipe, carte des stages (chasses, quêtes urgentes, forges, marchands), les 36 objets, premier équilibrage des unités et Guilde partagée, mode infini, talents de chasseur (augments), niveau 10 et compétences secrètes des Dragons noirs ★3, Lea (chasseuse de coût 5), récompenses complètes et capture, version boss (rage à mi-vie), sauvegarde de la run, cases Événement, 4 nouvelles unités (Wyvernes à crocs, Nadia). À venir : rien de prévu pour l'instant (questions ouvertes de la section 14).
-6. **Intégration graphique** : en cours. Fait : plateau 3D (Three.js) avec pions, préparation et replay, 2D en option. À venir : attaques et impacts, projectiles et effets d'éléments, modèles .glb par unité.
+6. **Intégration graphique** : en cours. Fait : plateau 3D (Three.js) avec pions, préparation et replay, 2D en option, modèles 3D chargés à la place des pions (25 monstres sur 26 ; il manque Dire Miralis et les chasseurs). À venir : attaques et impacts, projectiles et effets d'éléments.
 
 Les questions de game design encore ouvertes sont dans la section 14 de `docs/game-design.md`. Les choix techniques provisoires sont dans la section 8 de `docs/architecture.md`.
 
@@ -42,6 +42,7 @@ Les questions de game design encore ouvertes sont dans la section 14 de `docs/ga
 | `npm run typecheck` | Vérifie les types |
 | `npm run build` | Vérifie les types et construit l'application |
 | `npm run simulate -- 42 hard` | Simule l'équipe de démo dans le terminal (graine 42, escouade `easy`, `medium` ou `hard`) |
+| `blender -b -P scripts/blender/convert-models.py -- assets-src src/assets/models` | Convertit les modèles 3D extraits dans `assets-src/` en `.glb` (Blender 4.5 LTS pour les `.dae`) ; les `.glb` restent hors de Git (voir `src/assets/models/LISEZ-MOI.md`) |
 
 Avant de considérer un travail terminé : `npm run typecheck` et `npm test` doivent passer.
 

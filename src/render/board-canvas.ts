@@ -63,6 +63,8 @@ export interface SceneArea {
 
 export interface SceneUnit {
   readonly key: string | number;
+  /** Identifiant de la fiche (« rathalos ») : sert au plateau 3D pour trouver le modèle de l'unité. */
+  readonly unitId?: string;
   readonly label: string;
   /** Portrait affiché à la place des initiales, s'il existe. */
   readonly portrait?: Portrait | null;

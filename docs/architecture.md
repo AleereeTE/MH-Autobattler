@@ -73,7 +73,9 @@ src/
   render3d/             Plateau en 3D (Three.js, étape 6), qui dessine les mêmes scènes que le plateau 2D
     board-space.ts      Position des cases dans l'espace 3D
     board3d.ts          Scène : cases en relief, caméra, lumières, pions, calque 2D des textes et bandeaux, clics
-    pawn.ts             Pion d'une unité (socle, anneaux, face du jeton, barres), en attendant les modèles
+    pawn.ts             Pion d'une unité (socle, anneaux, face du jeton ou modèle 3D, barres)
+    models.ts           Modèles 3D des unités (.glb) : chargement, mise à la taille d'une case
+    model-tuning.ts     Orientation propre à certains modèles
     token-textures.ts   Face du jeton et barres dessinées en 2D, posées sur le pion
   run/                  Mode run (logique pure, sans affichage)
     index.ts            API publique du mode run (seul point d'entrée pour l'interface)
@@ -319,6 +321,8 @@ Ces choix ont été nécessaires pour faire tourner le moteur. Ils sont isolés 
 - **Pions** : en attendant les modèles, un pion est un socle de la couleur du coût, un anneau de la couleur de l'élément (et un anneau de boss), la face du jeton dressée face à la caméra (même dessin qu'en 2D, `drawTokenFace`) et ses barres au-dessus. Les textures ne sont redessinées que si ce qu'elles montrent change.
 - **Textes et bandeaux** : un calque 2D superposé reprend `drawOverlay` (textes flottants, bandeau de fin, bandeau de compétence secrète ou de rage), placé d'après la position des pions projetée à l'écran.
 - **Clics** : un rayon partant de la caméra (`Raycaster`) trouve la face d'unité ou la case visée.
+- **Modèles 3D** : un fichier `src/assets/models/<identifiant>.glb` remplace le pion de l'unité (Vite les trouve avec `import.meta.glob`). `ModelLibrary` charge chaque fichier une fois, le tourne vers l'avant (`model-tuning.ts`), le ramène à la taille d'une case (`fitToTile`, emprise ⚠️ 2,2 rayons, queue comprise) et le pose au sol ; chaque pion en reçoit une copie, matériaux compris (transparence des K.O.). Les unités du joueur regardent vers l'ennemi, et inversement. La face du jeton devient un petit médaillon au-dessus du modèle, sous les barres. Sans modèle, l'unité garde son pion.
+- **Conversion des modèles** : `scripts/blender/convert-models.py`, lancé avec Blender sans interface, lit les archives extraites dans `assets-src/<identifiant>/` (ignoré par Git), fige la pose du squelette, réunit et allège les maillages (⚠️ 12 000 triangles au plus), ne garde que la texture de couleur réduite à 1024 pixels, puis exporte un `.glb` (0,3 à 1,4 Mo, environ 20 Mo pour les 25 monstres). ✅ Les `.glb` ne sont pas versionnés (extraits de jeux du commerce) : ils restent sur la machine, et `src/assets/models/LISEZ-MOI.md` explique comment les régénérer. Chaque morceau ne garde qu'un jeu de coordonnées de texture avant d'être réuni aux autres : sans ça, un modèle de World en gardait jusqu'à 75 et pesait 10 fois plus. Le format Collada (`.dae`) n'est lu que par Blender 4.5 LTS ; Blender 5 se limite aux `.fbx` et `.obj`.
 - **Réglage** : bouton « Plateau 3D / 2D » dans l'en-tête, gardé dans le navigateur (`ui/shared/render-mode.ts`) ; la page se recharge (run sauvegardée, bac à sable mémorisé). Sans WebGL, la 2D s'impose.
 
 ## 9. Prochaines étapes techniques

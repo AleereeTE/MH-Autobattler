@@ -10,13 +10,13 @@ import {
   Scene,
   Vector2,
   WebGLRenderer,
-  type Object3D,
 } from 'three';
 import { ROWS_PER_SIDE, hexKey, type Hex } from '../core/hex.ts';
 import { areaColor, drawOverlay, type BoardScene, type BoardTheme } from '../render/board-canvas.ts';
 import type { BoardLayout, Point } from '../render/hex-layout.ts';
 import { areaCells } from '../render/skill-area.ts';
 import { allHexes, hexWorld } from './board-space.ts';
+import { ModelLibrary } from './models.ts';
 import { Pawn } from './pawn.ts';
 
 /**
@@ -48,8 +48,11 @@ export class Board3D {
   private readonly pawns = new Map<string | number, Pawn>();
   private readonly raycaster = new Raycaster();
   private themeUsed: BoardTheme | null = null;
+  private readonly models: ModelLibrary;
 
-  constructor() {
+  /** @param onModelLoaded un modèle 3D vient d'être chargé : il faut redessiner la scène pour l'afficher. */
+  constructor(onModelLoaded: () => void = () => undefined) {
+    this.models = new ModelLibrary(onModelLoaded);
     this.element = document.createElement('div');
     this.element.className = 'board board-3d';
     this.element.style.aspectRatio = String(BOARD_3D_ASPECT);
@@ -99,9 +102,13 @@ export class Board3D {
     if (rect.width === 0 || rect.height === 0) return null;
     const pointer = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(pointer, this.camera);
-    const faces: Object3D[] = [...this.pawns.values()].map((pawn) => pawn.face);
-    const unitHit = this.raycaster.intersectObjects(faces, false)[0];
-    if (unitHit !== undefined) return (unitHit.object.userData as { hex?: Hex }).hex ?? null;
+    // Un clic sur n'importe quelle partie d'un pion (socle, modèle, médaillon) vise la case de son unité.
+    let nearest: { distance: number; hex: Hex } | null = null;
+    for (const pawn of this.pawns.values()) {
+      const hit = this.raycaster.intersectObject(pawn.group, true)[0];
+      if (hit !== undefined && (nearest === null || hit.distance < nearest.distance)) nearest = { distance: hit.distance, hex: pawn.hex };
+    }
+    if (nearest !== null) return nearest.hex;
     const tileHit = this.raycaster.intersectObjects([...this.tiles.values()].map((tile) => tile.mesh), false)[0];
     return tileHit === undefined ? null : ((tileHit.object.userData as { hex?: Hex }).hex ?? null);
   }
@@ -169,7 +176,7 @@ export class Board3D {
         this.pawns.set(unit.key, pawn);
         this.scene.add(pawn.group);
       }
-      pawn.update(unit, theme);
+      pawn.update(unit, theme, this.models);
     }
     for (const [key, pawn] of this.pawns) {
       if (seen.has(key)) continue;

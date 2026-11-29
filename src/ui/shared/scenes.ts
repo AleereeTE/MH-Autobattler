@@ -26,6 +26,7 @@ export interface StaticUnit {
 export function staticUnitScene(placed: StaticUnit, portraits: PortraitStore): SceneUnit {
   return {
     key: placed.key,
+    unitId: placed.unit.id,
     label: shortLabel(placed.unit.name),
     portrait: portraits.get(placed.unit.id),
     side: placed.side,
@@ -60,6 +61,7 @@ export function frameScene(frame: Frame, portraits: PortraitStore): BoardScene {
   return {
     units: frame.units.map((unit) => ({
       key: unit.uid,
+      unitId: unit.defId,
       label: shortLabel(unit.name),
       portrait: portraits.get(unit.defId),
       side: unit.side,

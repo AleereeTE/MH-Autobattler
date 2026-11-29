@@ -14,3 +14,8 @@ coverage/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Modèles 3D d'origine (archives extraites, plusieurs Go) : seuls les .glb convertis vont dans src/assets/models/
+assets-src/
+# Modèles 3D convertis : extraits de jeux du commerce, ils restent sur la machine (voir src/assets/models/LISEZ-MOI.md)
+src/assets/models/*.glb

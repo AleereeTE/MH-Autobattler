@@ -12,12 +12,15 @@ import {
   type Material,
 } from 'three';
 import type { BoardTheme, SceneUnit } from '../render/board-canvas.ts';
+import type { Hex } from '../core/hex.ts';
 import { hexWorld, lerpHexWorld } from './board-space.ts';
+import type { FittedModel, ModelLibrary } from './models.ts';
 import { BARS_ASPECT, barsSignature, barsTexture, faceSignature, faceTexture } from './token-textures.ts';
 
 /**
- * Pion 3D d'une unité, en attendant les modèles : un socle de la couleur du coût, un anneau de la couleur
- * de l'élément (et un anneau de boss), la face du jeton dressée face à la caméra, et ses barres au-dessus.
+ * Pion 3D d'une unité : un socle de la couleur du coût, un anneau de la couleur de l'élément (et un anneau de boss),
+ * la face du jeton dressée face à la caméra, et ses barres au-dessus. Si l'unité a un modèle 3D (models.ts),
+ * le modèle se dresse sur le socle et la face devient un petit médaillon au-dessus de lui, sous les barres.
  */
 
 const BASE_HEIGHT = 0.16;
@@ -29,6 +32,16 @@ const BARS_WIDTH = 1.4;
 export const PAWN_HEAD_HEIGHT = 2.4;
 /** Opacité d'une unité K.O. */
 const KO_OPACITY = 0.25;
+/** Avec un modèle : taille du médaillon, et écarts au-dessus du modèle (médaillon, barres, textes). */
+const MEDALLION_SCALE = 0.7;
+const MEDALLION_GAP = 0.45;
+const MODEL_BARS_GAP = 0.95;
+const MODEL_HEAD_GAP = 1.2;
+/**
+ * ⚠️ Orientation des modèles : angle qui tourne un modèle exporté face aux Z positifs vers le camp adverse.
+ * Les unités du joueur regardent vers les Z négatifs (l'ennemi), celles de l'ennemi vers les Z positifs.
+ */
+const FACING = { player: Math.PI, enemy: 0 } as const;
 
 export class Pawn {
   readonly group = new Group();
@@ -43,6 +56,10 @@ export class Pawn {
   private readonly bars: Sprite;
   private faceKey = '';
   private barsKey = '';
+  private model: FittedModel | null = null;
+  private headHeight = PAWN_HEAD_HEIGHT;
+  /** Case de l'unité (ou d'arrivée, passé la moitié d'un déplacement) : un clic sur le pion vise cette case. */
+  hex: Hex = { col: 0, row: 0 };
 
   constructor() {
     const base = new Mesh(new CylinderGeometry(0.5, 0.56, BASE_HEIGHT, 32), this.baseMaterial);
@@ -63,11 +80,14 @@ export class Pawn {
     this.group.add(base, ring, this.bossRing, this.face, this.bars);
   }
 
-  /** Met le pion à jour d'après l'unité de la scène (position, couleurs, face, barres, K.O.). */
-  update(unit: SceneUnit, theme: BoardTheme): void {
+  /** Met le pion à jour d'après l'unité de la scène (position, couleurs, face, barres, modèle, K.O.). */
+  update(unit: SceneUnit, theme: BoardTheme, models: ModelLibrary): void {
     const point = unit.moving ? lerpHexWorld(unit.position, unit.moving.to, unit.moving.progress) : hexWorld(unit.position);
     this.group.position.set(point.x, 0, point.z);
-    this.face.userData = { hex: unit.moving && unit.moving.progress >= 0.5 ? unit.moving.to : unit.position };
+    this.hex = unit.moving && unit.moving.progress >= 0.5 ? unit.moving.to : unit.position;
+    this.face.userData = { hex: this.hex };
+    if (this.model === null && unit.unitId !== undefined) this.attachModel(models.instance(unit.unitId));
+    if (this.model !== null) this.model.object.rotation.y = FACING[unit.side];
 
     this.baseMaterial.color = new Color(unit.cost === 6 ? (theme.prismatic[0] ?? theme.costs[6]) : theme.costs[unit.cost]);
     this.ringMaterial.color = new Color(theme.elements[unit.element ?? 'none']);
@@ -90,7 +110,20 @@ export class Pawn {
 
   /** Point au-dessus du pion, dans l'espace 3D (textes flottants). */
   headPosition(): Vector3 {
-    return new Vector3(this.group.position.x, PAWN_HEAD_HEIGHT, this.group.position.z);
+    return new Vector3(this.group.position.x, this.headHeight, this.group.position.z);
+  }
+
+  /** Pose le modèle sur le socle : la face devient un médaillon au-dessus de lui, sous les barres. */
+  private attachModel(model: FittedModel | null): void {
+    if (model === null) return;
+    this.model = model;
+    model.object.position.y = BASE_HEIGHT;
+    this.group.add(model.object);
+    const top = BASE_HEIGHT + model.height;
+    this.face.scale.set(MEDALLION_SCALE, MEDALLION_SCALE, 1);
+    this.face.position.y = top + MEDALLION_GAP;
+    this.bars.position.y = top + MODEL_BARS_GAP;
+    this.headHeight = top + MODEL_HEAD_GAP;
   }
 
   /** Oublie les textures dessinées (changement de thème clair ou sombre). */
@@ -100,6 +133,11 @@ export class Pawn {
   }
 
   dispose(): void {
+    // La géométrie des modèles est partagée par toutes les copies : seuls leurs matériaux (copiés) sont libérés.
+    this.model?.object.traverse((object) => {
+      if (object instanceof Mesh) for (const material of [object.material].flat() as Material[]) material.dispose();
+    });
+    if (this.model !== null) this.group.remove(this.model.object);
     this.group.traverse((object) => {
       if (object instanceof Mesh) object.geometry.dispose();
     });
@@ -115,8 +153,14 @@ export class Pawn {
   }
 
   private setOpacity(opacity: number): void {
-    for (const material of this.materials()) {
-      material.transparent = opacity < 1 || material instanceof SpriteMaterial;
+    const modelMaterials: Material[] = [];
+    this.model?.object.traverse((object) => {
+      if (object instanceof Mesh) modelMaterials.push(...([object.material].flat() as Material[]));
+    });
+    for (const material of [...this.materials(), ...modelMaterials]) {
+      const transparent = opacity < 1 || material instanceof SpriteMaterial;
+      if (material.transparent !== transparent) material.needsUpdate = true;
+      material.transparent = transparent;
       material.opacity = opacity;
     }
   }

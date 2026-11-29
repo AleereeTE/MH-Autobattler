@@ -6,8 +6,10 @@ import { readTheme, type BoardDisplay } from './board-view.ts';
 /** Le plateau en 3D : dessine les scènes et signale les clics sur les cases (le clic sur une unité vise sa case). */
 export class Board3DView implements BoardDisplay {
   readonly element: HTMLElement;
-  private readonly board = new Board3D();
+  // Un modèle 3D qui finit de se charger : on redessine la dernière scène pour l'afficher.
+  private readonly board = new Board3D(() => this.redraw());
   private theme: BoardTheme | null = null;
+  private lastScene: BoardScene | null = null;
   private readonly onSchemeChange = (): void => {
     this.theme = null;
   };
@@ -31,8 +33,13 @@ export class Board3DView implements BoardDisplay {
   }
 
   render(scene: BoardScene): void {
+    this.lastScene = scene;
     this.theme ??= readTheme(this.element);
     this.board.render(scene, this.theme);
+  }
+
+  private redraw(): void {
+    if (this.lastScene !== null) this.render(this.lastScene);
   }
 
   dispose(): void {
