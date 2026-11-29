@@ -1,5 +1,6 @@
-import { Box3, Group, Mesh, Vector3, type Material, type Object3D } from 'three';
+import { AnimationClip, AnimationMixer, Box3, Group, Mesh, PropertyBinding, Vector3, type Material, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { modelYaw } from './model-tuning.ts';
 
 /**
@@ -40,28 +41,64 @@ export function fitToTile(min: { x: number; y: number; z: number }, max: { x: nu
   };
 }
 
-/** Modèle prêt à poser : ramené à la taille d'une case, les pieds au sol, avec sa hauteur. */
+/** Modèle prêt à poser : ramené à la taille d'une case, les pieds au sol, avec sa hauteur et son animation d'attente. */
 export interface FittedModel {
   readonly object: Object3D;
   readonly height: number;
+  /** Vraie animation d'attente (modèles de Rise), ou null : le pion le fait alors respirer. */
+  readonly idle: AnimationClip | null;
 }
 
-function normalize(scene: Object3D, unitId: string): FittedModel {
+/** Animation d'attente d'un modèle : celle qui s'appelle « idle », sinon la première. */
+export function idleClip(clips: readonly AnimationClip[]): AnimationClip | null {
+  return clips.find((clip) => clip.name === 'idle') ?? clips[0] ?? null;
+}
+
+/**
+ * Ne garde que les pistes qui font bouger des os : certaines animations déplacent aussi le squelette entier
+ * (position, rotation, échelle), ce qui défait l'orientation et la taille données au modèle.
+ */
+export function boneTracksOnly(clip: AnimationClip, root: Object3D): AnimationClip {
+  const tracks = clip.tracks.filter((track) => {
+    const target = root.getObjectByName(PropertyBinding.parseTrackName(track.name).nodeName);
+    return target !== undefined && (target as { isBone?: boolean }).isBone === true;
+  });
+  return new AnimationClip(clip.name, clip.duration, tracks);
+}
+
+/** Boîte englobante du modèle, dans la pose du début de son animation d'attente s'il en a une. */
+function boundingBox(scene: Object3D, idle: AnimationClip | null): Box3 {
+  if (idle === null) return new Box3().setFromObject(scene);
+  const mixer = new AnimationMixer(scene);
+  mixer.clipAction(idle).play();
+  mixer.update(0);
+  scene.updateMatrixWorld(true);
+  const box = new Box3().setFromObject(scene, true);
+  mixer.stopAllAction();
+  mixer.uncacheRoot(scene);
+  return box;
+}
+
+function normalize(scene: Object3D, unitId: string, clip: AnimationClip | null): FittedModel {
+  const idle = clip === null ? null : boneTracksOnly(clip, scene);
   // D'abord l'orientation propre au modèle (il doit regarder vers l'avant), puis la mise à la taille d'une case.
   scene.rotation.y = modelYaw(unitId);
   scene.updateMatrixWorld(true);
-  const box = new Box3().setFromObject(scene);
+  const box = boundingBox(scene, idle);
   const fit = fitToTile(box.min, box.max);
   scene.scale.setScalar(fit.scale);
   scene.position.set(fit.offset.x, fit.offset.y, fit.offset.z);
   const holder = new Group();
   holder.add(scene);
-  return { object: holder, height: fit.height };
+  return { object: holder, height: fit.height, idle };
 }
 
-/** Copie indépendante d'un modèle (ses matériaux aussi, pour que la transparence d'un K.O. reste propre à l'unité). */
+/**
+ * Copie indépendante d'un modèle : son squelette (pour qu'il s'anime seul) et ses matériaux (pour que la transparence
+ * d'un K.O. reste propre à l'unité).
+ */
 function cloneModel(model: FittedModel): FittedModel {
-  const object = model.object.clone(true);
+  const object = cloneSkinned(model.object);
   object.traverse((child) => {
     if (child instanceof Mesh) {
       child.material = Array.isArray(child.material)
@@ -69,7 +106,7 @@ function cloneModel(model: FittedModel): FittedModel {
         : (child.material as Material).clone();
     }
   });
-  return { object, height: model.height };
+  return { object, height: model.height, idle: model.idle };
 }
 
 /** Bibliothèque des modèles : charge chaque fichier une fois, à la demande, et prévient quand il est prêt. */
@@ -100,7 +137,7 @@ export class ModelLibrary {
       this.loader.load(
         url,
         (gltf) => {
-          this.loaded.set(unitId, normalize(gltf.scene, unitId));
+          this.loaded.set(unitId, normalize(gltf.scene, unitId, idleClip(gltf.animations)));
           this.onLoad();
         },
         undefined,

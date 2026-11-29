@@ -1,4 +1,5 @@
 import {
+  AnimationMixer,
   Color,
   CylinderGeometry,
   Group,
@@ -14,6 +15,7 @@ import {
 import type { BoardTheme, SceneUnit } from '../render/board-canvas.ts';
 import type { Hex } from '../core/hex.ts';
 import { hexWorld, lerpHexWorld } from './board-space.ts';
+import { breathing, idlePhase } from './idle.ts';
 import type { FittedModel, ModelLibrary } from './models.ts';
 import { BARS_ASPECT, barsSignature, barsTexture, faceSignature, faceTexture } from './token-textures.ts';
 
@@ -57,11 +59,17 @@ export class Pawn {
   private faceKey = '';
   private barsKey = '';
   private model: FittedModel | null = null;
+  /** Lecteur de la vraie animation d'attente du modèle, s'il en a une. */
+  private mixer: AnimationMixer | null = null;
+  private alive = true;
+  private readonly phase: number;
   private headHeight = PAWN_HEAD_HEIGHT;
   /** Case de l'unité (ou d'arrivée, passé la moitié d'un déplacement) : un clic sur le pion vise cette case. */
   hex: Hex = { col: 0, row: 0 };
 
-  constructor() {
+  /** @param key clé de l'unité : elle fixe son rythme de respiration (toujours le même). */
+  constructor(key: string | number) {
+    this.phase = idlePhase(key);
     const base = new Mesh(new CylinderGeometry(0.5, 0.56, BASE_HEIGHT, 32), this.baseMaterial);
     base.position.y = BASE_HEIGHT / 2;
     const ring = new Mesh(new TorusGeometry(0.56, 0.05, 12, 48), this.ringMaterial);
@@ -99,6 +107,7 @@ export class Pawn {
       this.faceKey = faceKey;
       this.replaceMap(this.faceMaterial, faceTexture(theme, unit));
     }
+    this.alive = unit.alive;
     this.bars.visible = unit.alive;
     const barsKey = barsSignature(unit);
     if (unit.alive && barsKey !== this.barsKey) {
@@ -106,6 +115,23 @@ export class Pawn {
       this.replaceMap(this.barsMaterial, barsTexture(theme, unit));
     }
     this.setOpacity(unit.alive ? 1 : KO_OPACITY);
+  }
+
+  /**
+   * Animation d'attente, à chaque image : la vraie animation du modèle s'il en a une, sinon une respiration.
+   * Une unité K.O. ne bouge plus.
+   * @param delta secondes écoulées depuis l'image précédente
+   * @param seconds temps écoulé depuis le début, en secondes
+   */
+  animate(delta: number, seconds: number): void {
+    if (this.model === null) return;
+    if (this.mixer !== null) {
+      if (this.alive) this.mixer.update(delta);
+      return;
+    }
+    const pose = this.alive ? breathing(seconds, this.phase) : { scaleY: 1, scaleXZ: 1, sway: 0 };
+    this.model.object.scale.set(pose.scaleXZ, pose.scaleY, pose.scaleXZ);
+    this.model.object.rotation.z = pose.sway;
   }
 
   /** Point au-dessus du pion, dans l'espace 3D (textes flottants). */
@@ -119,6 +145,13 @@ export class Pawn {
     this.model = model;
     model.object.position.y = BASE_HEIGHT;
     this.group.add(model.object);
+    if (model.idle !== null) {
+      // Chaque unité commence son animation à un moment différent, pour ne pas bouger en même temps que ses voisines.
+      this.mixer = new AnimationMixer(model.object);
+      const action = this.mixer.clipAction(model.idle);
+      action.play();
+      action.time = this.phase * model.idle.duration;
+    }
     const top = BASE_HEIGHT + model.height;
     this.face.scale.set(MEDALLION_SCALE, MEDALLION_SCALE, 1);
     this.face.position.y = top + MEDALLION_GAP;
@@ -137,6 +170,7 @@ export class Pawn {
     this.model?.object.traverse((object) => {
       if (object instanceof Mesh) for (const material of [object.material].flat() as Material[]) material.dispose();
     });
+    this.mixer?.stopAllAction();
     if (this.model !== null) this.group.remove(this.model.object);
     this.group.traverse((object) => {
       if (object instanceof Mesh) object.geometry.dispose();

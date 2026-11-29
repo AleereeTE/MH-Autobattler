@@ -14,6 +14,12 @@ export class Board3DView implements BoardDisplay {
     this.theme = null;
   };
   private readonly scheme = window.matchMedia('(prefers-color-scheme: dark)');
+  /** Boucle d'images (animations d'attente) ; le navigateur la met en pause quand l'onglet est caché. */
+  private frameRequest: number | null = null;
+  private readonly loop = (now: number): void => {
+    this.board.frame(now);
+    this.frameRequest = window.requestAnimationFrame(this.loop);
+  };
 
   constructor(onCellClick: (hex: Hex) => void, onCellContextMenu?: (hex: Hex, clientX: number, clientY: number) => void) {
     this.element = this.board.element;
@@ -30,6 +36,7 @@ export class Board3DView implements BoardDisplay {
       if (hex !== null) onCellContextMenu(hex, event.clientX, event.clientY);
     });
     this.scheme.addEventListener('change', this.onSchemeChange);
+    this.frameRequest = window.requestAnimationFrame(this.loop);
   }
 
   render(scene: BoardScene): void {
@@ -43,6 +50,7 @@ export class Board3DView implements BoardDisplay {
   }
 
   dispose(): void {
+    if (this.frameRequest !== null) window.cancelAnimationFrame(this.frameRequest);
     this.scheme.removeEventListener('change', this.onSchemeChange);
     this.board.dispose();
   }

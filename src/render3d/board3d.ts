@@ -49,6 +49,8 @@ export class Board3D {
   private readonly raycaster = new Raycaster();
   private themeUsed: BoardTheme | null = null;
   private readonly models: ModelLibrary;
+  private current: { readonly scene: BoardScene; readonly theme: BoardTheme } | null = null;
+  private lastFrame: number | null = null;
 
   /** @param onModelLoaded un modèle 3D vient d'être chargé : il faut redessiner la scène pour l'afficher. */
   constructor(onModelLoaded: () => void = () => undefined) {
@@ -82,18 +84,30 @@ export class Board3D {
     }
   }
 
-  /** Dessine une scène : cases (sélection, zones d'effet), pions, puis textes et bandeaux par-dessus. */
+  /**
+   * Met la scène à jour : cases (sélection, zones d'effet) et pions. Elle se dessine à la prochaine image (`frame`),
+   * appelée en continu par l'interface pour animer les modèles.
+   */
   render(scene: BoardScene, theme: BoardTheme): void {
     if (theme !== this.themeUsed) {
       this.themeUsed = theme;
       for (const pawn of this.pawns.values()) pawn.invalidate();
     }
-    const { width, height, ratio } = this.resize();
-    if (width === 0 || height === 0) return;
+    this.current = { scene, theme };
     this.paintTiles(scene, theme);
     this.syncPawns(scene, theme);
+  }
+
+  /** Une image : anime les pions (attente), dessine la scène, puis les textes et bandeaux par-dessus. */
+  frame(nowMs: number): void {
+    const delta = this.lastFrame === null ? 0 : Math.min(0.1, (nowMs - this.lastFrame) / 1000);
+    this.lastFrame = nowMs;
+    if (this.current === null) return;
+    const { width, height, ratio } = this.resize();
+    if (width === 0 || height === 0) return;
+    for (const pawn of this.pawns.values()) pawn.animate(delta, nowMs / 1000);
     this.renderer.render(this.scene, this.camera);
-    this.drawOverlay(scene, theme, width, height, ratio);
+    this.drawOverlay(this.current.scene, this.current.theme, width, height, ratio);
   }
 
   /** Case sous un point de l'écran : celle de l'unité visée s'il y en a une, sinon la case du sol ; null hors du plateau. */
@@ -172,7 +186,7 @@ export class Board3D {
       seen.add(unit.key);
       let pawn = this.pawns.get(unit.key);
       if (pawn === undefined) {
-        pawn = new Pawn();
+        pawn = new Pawn(unit.key);
         this.pawns.set(unit.key, pawn);
         this.scene.add(pawn.group);
       }

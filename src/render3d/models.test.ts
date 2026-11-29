@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MODEL_FOOTPRINT, fitToTile, modelId, modelUrls } from './models.ts';
+import { AnimationClip, Bone, Group, QuaternionKeyframeTrack, VectorKeyframeTrack } from 'three';
+import { MODEL_FOOTPRINT, boneTracksOnly, fitToTile, idleClip, modelId, modelUrls } from './models.ts';
 
 describe('modèles 3D des unités', () => {
   it('retrouve l’identifiant d’unité d’après le nom du fichier', () => {
@@ -15,5 +16,29 @@ describe('modèles 3D des unités', () => {
     expect(fit.offset.x).toBeCloseTo(-5 * fit.scale); // centré en x
     expect(fit.offset.z).toBeCloseTo(-5 * fit.scale); // centré en z
     expect(fit.height).toBeCloseTo(12 * fit.scale);
+  });
+
+  it('choisit l’animation d’attente : celle qui s’appelle « idle », sinon la première, sinon aucune', () => {
+    const walk = new AnimationClip('walk', 1, []);
+    const idle = new AnimationClip('idle', 1, []);
+    expect(idleClip([walk, idle])).toBe(idle);
+    expect(idleClip([walk])).toBe(walk);
+    expect(idleClip([])).toBeNull();
+  });
+
+  it('ne garde que les pistes qui font bouger des os, pas le squelette entier', () => {
+    const root = new Group();
+    const armature = new Group();
+    armature.name = 'Armature';
+    const bone = new Bone();
+    bone.name = 'Spine_00';
+    armature.add(bone);
+    root.add(armature);
+    const clip = new AnimationClip('idle', 1, [
+      new QuaternionKeyframeTrack('Spine_00.quaternion', [0], [0, 0, 0, 1]),
+      new VectorKeyframeTrack('Armature.scale', [0], [1, 1, 1]),
+      new VectorKeyframeTrack('Inconnu.position', [0], [0, 0, 0]),
+    ]);
+    expect(boneTracksOnly(clip, root).tracks.map((track) => track.name)).toEqual(['Spine_00.quaternion']);
   });
 });
