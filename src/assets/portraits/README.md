@@ -38,6 +38,10 @@ Une image par unité, nommée d'après son identifiant (`id` de la fiche dans `s
 | Luchika (Fusarbalète lourd) | `luchika.webp` |
 | Tigrex | `tigrex.png` |
 | Kirin | `kirin.png` |
+| Odogaron | `odogaron.png` |
+| Lunagaron | `lunagaron.png` |
+| Magnamalo | `magnamalo.png` |
+| Nadia (Fusarbalète léger) | `nadia.webp` |
 
 Formats acceptés : png, webp, jpg, svg. Une image carrée d'environ 128 × 128 pixels suffit.
 Une unité sans image garde ses initiales. Détails : section 5 de `docs/architecture.md`.
@@ -50,5 +54,6 @@ Téléchargées le 2026-11-20 depuis le [Monster Hunter Wiki](https://monsterhun
 - **Teostra, Safi'jiiva, Fatalis, Alatreon, Jyuratodus et Kirin** : absents de Stories 3, icônes de *Monster Hunter World: Iceborne* (`MHWI-<Monstre>_Icon.png`, 456 × 455), dans le même style de dessin.
 - **Dire Miralis** : le wiki n'a pas d'icône ; image fournie directement (icône dans le style de World, en JPEG, donc sur fond blanc).
 - **Chasseurs** : icônes d'arme de *Monster Hunter Wilds* (`MHWA-<Arme>_Icon_Base.webp`, 100 × 100), puisque les chasseurs du prototype sont inventés.
+- **Odogaron, Lunagaron, Magnamalo et Nadia** : téléchargés le 2026-11-29, à la même source (icônes de *Stories 3* pour les monstres, icône de Fusarbalète léger de *Wilds* pour Nadia).
 
 Ces images appartiennent à Capcom : utilisables dans ce projet privé, à remplacer si le jeu devait être publié.

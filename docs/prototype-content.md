@@ -104,7 +104,7 @@ Mesure sur environ 120 000 combats simulés : chaque unité (★1, sans objet) a
 
 Lea (ajoutée le 2026-11-25, statistiques ★1 : PV 1 100, attaque brute 95, puissance élémentaire 40, critique 20 %, armure 40, résistance 35, vitesse d'attaque 0,65, énergie max 70) : environ 48 % de victoires contre les autres unités de coût 5, sans objet. Son jeton est provisoire : l'icône de Grande épée de Fiorayne (`src/assets/portraits/lea.webp`), à remplacer par un portrait.
 
-Nouvelles unités du 2026-11-28 (test d'échange, 250 tirages × 2 côtés, objectif : la moyenne de leur coût) : Odogaron 49 % (moyenne du coût 2 : 48 %), Lunagaron 46 % et Nadia 43 % (coût 3 : 45,5 %), Magnamalo 48 % (coût 4 : 47 %). Odogaron et Magnamalo ont été affaiblis en cours de réglage (Odogaron d'abord à 55 %, Magnamalo à 58 % avec une marque infernale à 60 + 80 %). Leurs jetons n'ont pas encore de portrait.
+Nouvelles unités du 2026-11-28 (test d'échange, 250 tirages × 2 côtés, objectif : la moyenne de leur coût) : Odogaron 49 % (moyenne du coût 2 : 48 %), Lunagaron 46 % et Nadia 43 % (coût 3 : 45,5 %), Magnamalo 48 % (coût 4 : 47 %). Odogaron et Magnamalo ont été affaiblis en cours de réglage (Odogaron d'abord à 55 %, Magnamalo à 58 % avec une marque infernale à 60 + 80 %). Leurs jetons ont un portrait depuis le 2026-11-29 (icônes de *Stories 3*, icône de Fusarbalète léger pour Nadia).
 
 Dragons noirs ★1 contre coût 5 (mesure du 2026-11-28, ✅ objectif : un Dragon noir ★1 vaut à peu près une unité de coût 5 ★2). Test d'échange en équipe : 300 combats 6 contre 6 tirés au hasard (niveau 9, coéquipiers et adversaires ★2), joués des deux côtés ; chaque unité mesurée occupe la même place dans les mêmes combats.
 
