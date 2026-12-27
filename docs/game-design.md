@@ -438,7 +438,7 @@ L'équivalent des augments de TFT (validé le 2026-11-24).
 3. **Moteur de combat** : règles validées, tests automatisés, journal des événements. ← fait
 4. **Prototype jouable** : préparer une équipe et observer un combat avec des formes temporaires. ← fait (bac à sable)
 5. **Extension du gameplay** : armes, compétences, monstres, mécaniques avancées. ← en cours
-6. **Intégration graphique** : modèles, animations, effets visuels. ← en pause (plateau 3D mis de côté, jeu en 2D)
+6. **Intégration graphique** : modèles, animations, effets visuels. ← en cours (attaques animées sur le plateau 2D ; plateau 3D mis de côté)
 
 ---
 
@@ -506,3 +506,4 @@ L'équivalent des augments de TFT (validé le 2026-11-24).
 - **2026-11-29** : modèles 3D des monstres — 25 modèles fournis (extraits de World, Rise et Tri, pour ce projet personnel jamais publié, dans un dépôt privé), convertis en .glb légers par un script Blender ; un modèle remplace le pion de son unité, le portrait devient un médaillon au-dessus. Pas d'animation pour l'instant (la plupart des modèles n'en ont pas) : elles seront faites par le code. Il manque Dire Miralis et les chasseurs, qui gardent leur pion. Les modèles convertis restent sur la machine et ne sont pas envoyés sur GitHub.
 - **2026-11-29** : animation d'attente des modèles 3D — tous les monstres respirent (léger gonflement et balancement, chacun à son rythme), sauf les 4 modèles de Rise (Khezu, Lunagaron, Mizutsune, Magnamalo), qui jouent leur vraie animation d'attente ; le plateau s'anime aussi pendant la préparation.
 - **2026-11-29** : plateau 3D mis de côté pour le moment — le jeu revient au plateau 2D, sans bouton pour passer en 3D ; le code 3D (pions, modèles, animation d'attente) est gardé dans le projet pour pouvoir le remettre plus tard.
+- **2026-12-27** : attaques animées sur le plateau 2D — élan au corps à corps, projectile de la couleur de l'élément à distance, coup critique marqué par un recul plus fort et des étincelles (sans secousse du plateau), pas de côté sur une esquive, éclatement au K.O. : une unité K.O. disparaît du plateau au lieu de rester en transparence. Les résultats des combats ne changent pas.

@@ -34,6 +34,28 @@ describe('frameUnitAt', () => {
   });
 });
 
+describe('attaques sur le plateau', () => {
+  const portraits = { get: () => null, url: () => null } as unknown as Parameters<typeof frameScene>[1];
+  const result = simulateCombat({ player: [place(makeUnit({ id: 'fort', stats: { attack: 400 } }), 3, 4)], enemy: [place(makeUnit(), 3, 3)] }, 1);
+  const replay = createReplay(result.events);
+  const last = result.events.at(-1)?.tick ?? 0;
+
+  it('transmet l’attaque et le coup reçu, avec les clés des unités', () => {
+    const attack = result.events.find((event) => event.type === 'attack');
+    if (attack === undefined || attack.type !== 'attack') throw new Error('aucune attaque');
+    const scene = frameScene(replay.frameAt(attack.tick), portraits);
+    expect(scene.strikes).toContainEqual(expect.objectContaining({ from: attack.uid, to: attack.targetUid, phase: 0 }));
+    expect(scene.units.find((unit) => unit.key === attack.targetUid)?.hit).toMatchObject({ from: attack.uid, age: 0 });
+  });
+
+  it('une unité K.O. ne répond plus au clic une fois disparue', () => {
+    const fallen = replay.frameAt(last).units.find((unit) => !unit.alive);
+    if (fallen === undefined) throw new Error('aucun K.O.');
+    expect(frameUnitAt(replay.frameAt(last), fallen.position)?.uid).toBe(fallen.uid);
+    expect(frameUnitAt(replay.frameAt(replay.durationTicks), fallen.position)).toBeUndefined();
+  });
+});
+
 describe('version boss sur le plateau', () => {
   const portraits = { get: () => null, url: () => null } as unknown as Parameters<typeof frameScene>[1];
   const rathalos = findUnit('rathalos');

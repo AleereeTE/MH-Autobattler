@@ -41,11 +41,11 @@ export function staticUnitScene(placed: StaticUnit, portraits: PortraitStore): S
   };
 }
 
-/** Unité dessinée sur cette case dans une image de replay (les unités en vie d'abord ; une unité en déplacement compte sur sa case d'arrivée passé la moitié du trajet). */
+/** Unité dessinée sur cette case dans une image de replay (les unités en vie d'abord, celles qui ont éclaté ne comptent plus ; une unité en déplacement compte sur sa case d'arrivée passé la moitié du trajet). */
 export function frameUnitAt(frame: Frame, hex: Hex): FrameUnit | undefined {
   const key = hexKey(hex);
   const shownAt = (unit: FrameUnit): string => hexKey(unit.moving !== null && unit.moving.progress >= 0.5 ? unit.moving.to : unit.position);
-  const here = frame.units.filter((unit) => shownAt(unit) === key);
+  const here = frame.units.filter((unit) => unit.koAge < 1 && shownAt(unit) === key);
   return here.find((unit) => unit.alive) ?? here[0];
 }
 
@@ -54,7 +54,7 @@ export function energyRatio(unit: Pick<FrameUnit, 'energy' | 'maxEnergy'>): numb
   return unit.maxEnergy > 0 ? Math.max(0, Math.min(1, unit.energy / unit.maxEnergy)) : 0;
 }
 
-/** Scène d'une image de replay : unités, textes flottants, zones d'effet et bandeau de fin. */
+/** Scène d'une image de replay : unités, attaques en cours, textes flottants, zones d'effet et bandeau de fin. */
 export function frameScene(frame: Frame, portraits: PortraitStore): BoardScene {
   const banner =
     frame.winner === undefined ? null : frame.winner === 'player' ? 'Victoire !' : frame.winner === 'enemy' ? 'Défaite' : 'Interrompu';
@@ -84,7 +84,12 @@ export function frameScene(frame: Frame, portraits: PortraitStore): BoardScene {
       hellfire: unit.hellfire,
       boss: unit.boss,
       enraged: unit.enraged,
+      hit: unit.hit === null ? null : { from: unit.hit.fromUid, element: unit.hit.element, crit: unit.hit.crit, age: unit.hit.age },
+      flash: unit.flash,
+      dodge: unit.dodge === null ? null : { from: unit.dodge.fromUid, age: unit.dodge.age },
+      koAge: unit.koAge,
     })),
+    strikes: frame.strikes.map(({ uid, targetUid, ranged, element, phase }) => ({ from: uid, to: targetUid, ranged, element, phase })),
     texts: frame.texts,
     areas: frame.areas.map((area) => ({
       center: area.center,

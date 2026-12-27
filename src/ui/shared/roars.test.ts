@@ -7,6 +7,7 @@ const frame = (ultimate: Partial<FrameUltimate> | null): Frame => ({
   units: [],
   texts: [],
   areas: [],
+  strikes: [],
   suddenDeath: false,
   winner: undefined,
   ultimate: ultimate === null ? null : { uid: 1, defId: 'fatalis', unitName: 'Fatalis', headline: 'Fatalis ★★★', skillName: 'Fin des temps', side: 'player', startTick: 40, age: 0, ...ultimate },

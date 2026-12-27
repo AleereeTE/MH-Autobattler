@@ -66,6 +66,9 @@ src/
     replay.ts           Reconstitue l'état visible à n'importe quel instant
     board-canvas.ts     Dessin Canvas 2D temporaire (hexagones, jetons, zones d'effet)
     skill-area.ts       Animation des zones d'effet (onde du centre vers l'extérieur)
+    strikes.ts          Durée de l'élan et du retour de chaque attaque
+    token-motion.ts     Mouvement des jetons (élan, reculs, esquive, K.O.)
+    impact-canvas.ts    Dessin des projectiles, étincelles et éclats de K.O.
     hex-layout.ts       Passage cases ↔ pixels
     combat-summary.ts   Bilan par unité (dégâts, soins, K.O.)
     text-log.ts         Journal texte
@@ -239,6 +242,23 @@ Les couleurs sont des variables CSS (`--cost-1` à `--cost-6`, `--side-player`, 
 - Une image carrée est idéale : elle est recadrée dans le cercle. Les parties transparentes laissent voir le fond de la couleur du coût.
 - Vite trouve les images à la compilation (`import.meta.glob`), donc aucune liste à tenir à jour.
 
+### Attaques, impacts et K.O. (plateau 2D)
+
+| Moment | Animation |
+|---|---|
+| Attaque au corps à corps | Élan : le jeton prend appui, bondit vers sa cible, puis revient |
+| Attaque à distance (portée de plus d'une case) | Projectile de la couleur de l'élément du tireur, avec une traînée ; le tireur recule un peu |
+| Coup reçu | Recul, éclat blanc discret et quelques étincelles |
+| Coup critique | Recul plus fort, éclat franc, étincelles dorées tout autour |
+| Esquive | Pas de côté, sans impact |
+| K.O. | Le jeton éclate en 0,5 s et disparaît de sa case |
+
+- **Anticipation** : le moteur n'a pas changé. Les événements d'un replay sont tous connus d'avance, donc `render/strikes.ts` (`planStrikes`) fait partir l'élan ou le projectile ⚠️ 5 ticks avant l'événement `attack`, pour qu'il arrive en même temps que les dégâts. L'élan est raccourci si l'unité vient de bouger, d'incanter ou d'être paralysée, ou si elle attaque très vite.
+- **Mouvements** : `render/token-motion.ts` calcule la position des jetons (courbes pures, testées, toutes les distances ⚠️). `render/impact-canvas.ts` dessine projectiles, étincelles et éclats.
+- **Lisibilité** : les barres de vie et les textes restent fixes sur la case. La brûlure et le poison n'animent pas la cible (trop fréquents). Une même unité ne reçoit pas deux éclats blancs à moins de ⚠️ 8 ticks d'écart (sauf critique) : elle ne clignote pas quand toute une équipe la vise.
+- **Fin de combat** : le replay dure 0,8 s de plus que le combat (`OUTRO_TICKS`), le temps de finir les dernières animations ; `Frame.tick`, le chrono, s'arrête à la vraie fin.
+- Le plateau 3D reçoit ces informations dans la même `BoardScene` (`strikes`, `hit`, `dodge`, `koAge`), mais ne s'en sert pas encore.
+
 ### Compétences secrètes et cris des Dragons noirs ★3
 
 - **Données** : `UnitDefinition.masterSkill` (facultatif) remplace `skill` au ★3 ; `skillForRank` (`rules/ranks.ts`) choisit la bonne compétence pour le moteur et les fiches.
@@ -331,7 +351,6 @@ Ces choix ont été nécessaires pour faire tourner le moteur. Ils sont isolés 
 
 ## 9. Prochaines étapes techniques
 
-- **Événements d'énergie** : pour afficher les barres d'énergie dans le rendu.
 - **Les 36 objets** : codés (prototype-content.md) ; leurs valeurs restent à équilibrer en jouant.
 - **Mode run, suite** : rien de prévu pour l'instant (voir les questions ouvertes de game-design.md).
-- **Étape 6, suite** : attaques et impacts (élan, recul, éclat, K.O., secousse), projectiles et effets d'éléments, puis modèles `.glb` déposés par unité pour remplacer les pions.
+- **Étape 6, suite (plateau 2D)** : animer les compétences et les effets d'éléments. Le plateau 3D reste en pause.

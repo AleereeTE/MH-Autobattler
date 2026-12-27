@@ -1,8 +1,10 @@
 import { BOARD_COLS, BOARD_ROWS, ROWS_PER_SIDE, type Hex } from '../core/hex.ts';
 import type { Element, StarRank, UnitCost } from '../data/definitions.ts';
 import { hexCenter, hexCorners, lerpHex, type BoardLayout, type Point } from './hex-layout.ts';
+import { drawBursts, drawProjectiles, drawSparks } from './impact-canvas.ts';
 import type { FloatingText } from './replay.ts';
 import { areaCells } from './skill-area.ts';
+import { burstPose, tokenCenters } from './token-motion.ts';
 
 /**
  * Rendu Canvas 2D temporaire du plateau : des hexagones et des jetons (cercles avec portrait ou initiales).
@@ -93,6 +95,24 @@ export interface SceneUnit {
   /** Version boss : anneau extérieur doré, rouge une fois enragé. */
   readonly boss?: boolean;
   readonly enraged?: boolean;
+  /** Coup reçu à l'instant : recul et étincelles (`from` : clé de l'attaquant, `age` : 0 → 1). */
+  readonly hit?: { readonly from: string | number; readonly element: Element | null; readonly crit: boolean; readonly age: number } | null;
+  /** Éclat blanc sur le jeton (0 → 1). */
+  readonly flash?: number;
+  /** Attaque esquivée à l'instant : pas de côté. */
+  readonly dodge?: { readonly from: string | number; readonly age: number } | null;
+  /** Unité K.O. : avancement de son éclatement (1 = elle n'est plus affichée). */
+  readonly koAge?: number;
+}
+
+/** Attaque de base en cours : élan du jeton au corps à corps, projectile à distance. */
+export interface SceneStrike {
+  readonly from: string | number;
+  readonly to: string | number;
+  readonly ranged: boolean;
+  readonly element: Element | null;
+  /** −1 = début de l'élan, 0 = le coup porte, 1 = retour en place. */
+  readonly phase: number;
 }
 
 /** Bandeau (compétence secrète d'un Dragon noir ★3, boss qui s'enrage) : portrait, petite ligne et nom du sort. */
@@ -110,6 +130,7 @@ export interface BoardScene {
   readonly units: readonly SceneUnit[];
   readonly texts?: readonly FloatingText[];
   readonly areas?: readonly SceneArea[];
+  readonly strikes?: readonly SceneStrike[];
   readonly highlight?: Hex | null;
   readonly banner?: string | null;
   readonly ultimate?: SceneUltimate | null;
@@ -139,13 +160,31 @@ function unitCenter(layout: BoardLayout, unit: SceneUnit): Point {
   return unit.moving ? lerpHex(layout, unit.position, unit.moving.to, unit.moving.progress) : hexCenter(layout, unit.position);
 }
 
-function drawUnit(ctx: CanvasRenderingContext2D, layout: BoardLayout, theme: BoardTheme, unit: SceneUnit): void {
-  const center = unitCenter(layout, unit);
-  const radius = layout.size * 0.62;
-  ctx.globalAlpha = unit.alive ? 1 : 0.25;
-  drawTokenFace(ctx, theme, unit, center, radius);
-  if (unit.alive) drawBars(ctx, layout, theme, unit, center);
-  ctx.globalAlpha = 1;
+/** Rayon d'un jeton sur le plateau. */
+function tokenRadius(layout: BoardLayout): number {
+  return layout.size * 0.62;
+}
+
+/** @param token centre du jeton, élan ou recul compris. Ses barres sont dessinées à part (drawBars). */
+function drawToken(ctx: CanvasRenderingContext2D, layout: BoardLayout, theme: BoardTheme, unit: SceneUnit, token: Point): void {
+  const burst = unit.alive ? null : burstPose(unit.koAge ?? 1);
+  if (burst !== null && burst.alpha <= 0) return;
+  const radius = tokenRadius(layout);
+  ctx.save();
+  ctx.translate(token.x, token.y);
+  if (burst !== null) {
+    ctx.globalAlpha = burst.alpha;
+    ctx.scale(burst.scale, burst.scale);
+  }
+  drawTokenFace(ctx, theme, unit, { x: 0, y: 0 }, radius);
+  if ((unit.flash ?? 0) > 0) {
+    ctx.globalAlpha *= Math.min(1, unit.flash ?? 0);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius + 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 /**
@@ -429,12 +468,21 @@ export function drawBoard(ctx: CanvasRenderingContext2D, layout: BoardLayout, th
   const areas = scene.areas ?? [];
   drawAreaCells(ctx, layout, theme, areas);
 
-  // Les unités K.O. d'abord, pour que les vivantes passent par-dessus.
-  const ordered = [...scene.units].sort((a, b) => Number(a.alive) - Number(b.alive));
-  for (const unit of ordered) drawUnit(ctx, layout, theme, unit);
-  drawAreaWaves(ctx, layout, theme, areas);
-
   const centers = new Map(scene.units.map((unit) => [unit.key, unitCenter(layout, unit)]));
+  const tokens = tokenCenters(scene, centers, layout.size);
+  // Les unités K.O. d'abord, puis les vivantes, puis celles qui bondissent sur leur cible.
+  const lunging = new Set((scene.strikes ?? []).filter((strike) => !strike.ranged).map((strike) => strike.from));
+  const depth = (unit: SceneUnit): number => (unit.alive ? 1 : 0) + (unit.alive && lunging.has(unit.key) ? 1 : 0);
+  const ordered = [...scene.units].sort((a, b) => depth(a) - depth(b));
+  for (const unit of ordered) drawToken(ctx, layout, theme, unit, tokens.get(unit.key) ?? unitCenter(layout, unit));
+  // Les barres restent fixes sur la case, par-dessus tous les jetons : un élan ne cache la vie de personne.
+  for (const unit of scene.units) if (unit.alive) drawBars(ctx, layout, theme, unit, unitCenter(layout, unit));
+  drawAreaWaves(ctx, layout, theme, areas);
+  drawProjectiles(ctx, theme, scene, centers, tokenRadius(layout));
+  drawBursts(ctx, theme, scene, centers, tokenRadius(layout));
+  drawSparks(ctx, theme, scene, tokens, tokenRadius(layout));
+
+  // Les textes restent au-dessus de la case, sans suivre les élans ni les reculs.
   drawOverlay(ctx, layout, theme, scene, centers);
 }
 

@@ -1,7 +1,9 @@
-import { TICKS_PER_SECOND, type CombatEvent, type Side, type SkillEffectKind, type SnapshotStats, type UnitSnapshot, type Winner } from '../combat/index.ts';
+import { TICKS_PER_SECOND, type CombatEvent, type DamageCause, type Side, type SkillEffectKind, type SnapshotStats, type UnitSnapshot, type Winner } from '../combat/index.ts';
 import type { Equipment } from '../data/items.ts';
 import type { Hex } from '../core/hex.ts';
 import type { Element, StarRank, UnitCost } from '../data/definitions.ts';
+import { planStrikes, strikePhase } from './strikes.ts';
+import { CRIT_FLASH, HIT_FLASH } from './token-motion.ts';
 
 /**
  * Reconstitue l'état visible du combat à n'importe quel instant, à partir des seuls événements.
@@ -41,6 +43,33 @@ export interface FrameUnit {
   paralyzed: boolean;
   /** Marque infernale en attente d'explosion. */
   hellfire: boolean;
+  /** Dernier coup reçu, pendant sa courte animation (recul, étincelles). */
+  hit: FrameHit | null;
+  /** Éclat blanc du dernier coup (0 = aucun, 1 = blanc). */
+  flash: number;
+  /** Attaque esquivée, pendant le pas de côté. */
+  dodge: { readonly fromUid: number; readonly age: number } | null;
+  /** 0 tant que l'unité est en vie ou vient de tomber, 1 = elle a disparu. */
+  koAge: number;
+}
+
+export interface FrameHit {
+  readonly fromUid: number;
+  /** Élément de l'attaquant (couleur des étincelles). */
+  readonly element: Element | null;
+  readonly crit: boolean;
+  /** 0 = le coup porte, 1 = fin de l'animation. */
+  readonly age: number;
+}
+
+/** Attaque de base en cours d'animation : élan au corps à corps, projectile à distance. */
+export interface FrameStrike {
+  readonly uid: number;
+  readonly targetUid: number;
+  readonly ranged: boolean;
+  readonly element: Element | null;
+  /** −1 = début de l'élan, 0 = le coup porte, 1 = retour en place. */
+  readonly phase: number;
 }
 
 export interface FloatingText {
@@ -83,16 +112,19 @@ export interface FrameUltimate {
 }
 
 export interface Frame {
+  /** Instant du combat (il s'arrête à la fin du combat, même si les dernières animations continuent). */
   readonly tick: number;
   readonly units: readonly FrameUnit[];
   readonly texts: readonly FloatingText[];
   readonly areas: readonly FrameArea[];
+  readonly strikes: readonly FrameStrike[];
   readonly ultimate: FrameUltimate | null;
   readonly suddenDeath: boolean;
   readonly winner: Winner | undefined;
 }
 
 export interface Replay {
+  /** Durée du replay : celle du combat, plus le temps de finir les dernières animations. */
   readonly durationTicks: number;
   frameAt(tick: number): Frame;
 }
@@ -102,6 +134,17 @@ const TEXT_LIFETIME_TICKS = 16;
 export const AREA_LIFETIME_TICKS = 14;
 /** Durée du bandeau d'une compétence secrète (2,5 s). */
 export const ULTIMATE_BANNER_TICKS = Math.round(2.5 * TICKS_PER_SECOND);
+/** ⚠️ Recul et étincelles d'un coup, pas de côté d'une esquive (0,3 s). */
+export const HIT_TICKS = 6;
+/** ⚠️ Éclat blanc d'un coup (0,15 s), et temps minimal entre deux éclats sur la même unité (pas de clignotement). */
+export const FLASH_TICKS = 3;
+export const FLASH_GAP_TICKS = 8;
+/** ⚠️ Éclatement d'une unité K.O. (0,5 s) ; elle n'est plus affichée ensuite. */
+export const KO_TICKS = 10;
+/** Temps ajouté après la fin du combat, pour finir le dernier K.O., les zones d'effet et les textes (0,8 s). */
+export const OUTRO_TICKS = Math.max(KO_TICKS, AREA_LIFETIME_TICKS, TEXT_LIFETIME_TICKS);
+/** Dégâts trop fréquents pour animer la cible : seul leur montant s'affiche. */
+const QUIET_CAUSES: ReadonlySet<DamageCause> = new Set<DamageCause>(['burn', 'poison']);
 
 interface Tracker {
   unit: FrameUnit;
@@ -114,6 +157,10 @@ interface Tracker {
   poisonedUntil: number;
   paralyzedUntil: number;
   hellfireUntil: number;
+  hit: (Omit<FrameHit, 'age'> & { readonly tick: number }) | null;
+  flash: { readonly tick: number; readonly crit: boolean } | null;
+  dodge: { readonly fromUid: number; readonly tick: number } | null;
+  diedAt: number | null;
 }
 
 function createTracker(snapshot: UnitSnapshot): Tracker {
@@ -145,6 +192,10 @@ function createTracker(snapshot: UnitSnapshot): Tracker {
       poisoned: false,
       paralyzed: false,
       hellfire: false,
+      hit: null,
+      flash: 0,
+      dodge: null,
+      koAge: 0,
     },
     move: null,
     castingUntil: -1,
@@ -155,12 +206,30 @@ function createTracker(snapshot: UnitSnapshot): Tracker {
     poisonedUntil: -1,
     paralyzedUntil: -1,
     hellfireUntil: -1,
+    hit: null,
+    flash: null,
+    dodge: null,
+    diedAt: null,
   };
+}
+
+/** Retient un coup à animer sur sa cible. */
+function registerHit(target: Tracker, hit: NonNullable<Tracker['hit']>): void {
+  // Un coup normal n'interrompt pas l'animation d'un critique.
+  const critRunning = target.hit !== null && target.hit.crit && hit.tick - target.hit.tick < HIT_TICKS;
+  if (hit.crit || !critRunning) target.hit = hit;
+  // Une unité prise pour cible par toute une équipe ne clignote pas : les éclats rapprochés sont sautés.
+  const { flash } = target;
+  if (flash === null || hit.tick - flash.tick >= FLASH_GAP_TICKS || (hit.crit && !flash.crit)) {
+    target.flash = { tick: hit.tick, crit: hit.crit };
+  }
 }
 
 export function createReplay(events: readonly CombatEvent[]): Replay {
   const last = events.at(-1);
-  const durationTicks = last?.tick ?? 0;
+  const combatTicks = last?.tick ?? 0;
+  const durationTicks = combatTicks + (last?.type === 'combatEnd' ? OUTRO_TICKS : 0);
+  const planned = planStrikes(events);
 
   function frameAt(tick: number): Frame {
     const trackers = new Map<number, Tracker>();
@@ -199,6 +268,10 @@ export function createReplay(events: readonly CombatEvent[]): Replay {
             if (age < 1) {
               texts.push({ uid: event.targetUid, text: String(Math.round(event.amount)), kind: event.isCrit ? 'crit' : 'damage', age });
             }
+            if (event.amount > 0 && !QUIET_CAUSES.has(event.cause)) {
+              const element = trackers.get(event.sourceUid)?.unit.element ?? null;
+              registerHit(target, { fromUid: event.sourceUid, element, crit: event.isCrit, tick: event.tick });
+            }
           }
           break;
         }
@@ -227,9 +300,14 @@ export function createReplay(events: readonly CombatEvent[]): Replay {
             if (event.status === 'paralysis') tracker.paralyzedUntil = Math.max(tracker.paralyzedUntil, until);
           }
           break;
-        case 'dodge':
-          if (age < 1 && trackers.has(event.targetUid)) texts.push({ uid: event.targetUid, text: 'Esquive', kind: 'dodge', age });
+        case 'dodge': {
+          const target = trackers.get(event.targetUid);
+          if (target !== undefined) {
+            target.dodge = { fromUid: event.sourceUid, tick: event.tick };
+            if (age < 1) texts.push({ uid: event.targetUid, text: 'Esquive', kind: 'dodge', age });
+          }
           break;
+        }
         case 'energy':
           for (const level of event.levels) {
             const unit = trackers.get(level.uid)?.unit;
@@ -274,6 +352,7 @@ export function createReplay(events: readonly CombatEvent[]): Replay {
           if (tracker !== undefined) {
             tracker.unit.alive = false;
             tracker.unit.hp = 0;
+            tracker.diedAt = event.tick;
           }
           break;
         case 'suddenDeath':
@@ -287,8 +366,16 @@ export function createReplay(events: readonly CombatEvent[]): Replay {
       }
     }
 
+    const strikes: FrameStrike[] = [];
+    for (const strike of planned) {
+      const phase = strikePhase(strike, tick);
+      if (phase === null) continue;
+      const { uid, targetUid, ranged } = strike;
+      strikes.push({ uid, targetUid, ranged, element: trackers.get(uid)?.unit.element ?? null, phase });
+    }
+
     for (const tracker of trackers.values()) finalize(tracker, tick);
-    return { tick, units: [...trackers.values()].map((tracker) => tracker.unit), texts, areas, ultimate, suddenDeath, winner };
+    return { tick: Math.min(tick, combatTicks), units: [...trackers.values()].map((tracker) => tracker.unit), texts, areas, strikes, ultimate, suddenDeath, winner };
   }
 
   return { durationTicks, frameAt };
@@ -310,4 +397,13 @@ function finalize(tracker: Tracker, tick: number): void {
   unit.poisoned = unit.alive && tick < tracker.poisonedUntil;
   unit.paralyzed = unit.alive && tick < tracker.paralyzedUntil;
   unit.hellfire = unit.alive && tick < tracker.hellfireUntil;
+
+  const { hit, flash, dodge, diedAt } = tracker;
+  const hitAge = hit === null ? 1 : (tick - hit.tick) / HIT_TICKS;
+  unit.hit = hit === null || hitAge >= 1 ? null : { fromUid: hit.fromUid, element: hit.element, crit: hit.crit, age: hitAge };
+  const flashAge = flash === null ? 1 : (tick - flash.tick) / FLASH_TICKS;
+  unit.flash = flash === null || flashAge >= 1 ? 0 : (flash.crit ? CRIT_FLASH : HIT_FLASH) * (1 - flashAge);
+  const dodgeAge = dodge === null ? 1 : (tick - dodge.tick) / HIT_TICKS;
+  unit.dodge = dodge === null || dodgeAge >= 1 ? null : { fromUid: dodge.fromUid, age: dodgeAge };
+  unit.koAge = diedAt === null ? 0 : Math.min(1, (tick - diedAt) / KO_TICKS);
 }
